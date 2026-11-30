@@ -3,7 +3,7 @@
   "id": "os",
   "title": "운영체제 기말",
   "subtitle": "CSE304 · Prof. Yongwoo Lee",
-  "exam": "기말 범위 13강~22강 + 과제 2·3 · 형식: 용어(full term) + 손으로 돌리기",
+  "exam": "기말 범위 13강~23강 + 과제 3 · 형식: 용어(full term) + 손으로 돌리기",
   "wiki": "../index.html"
  },
  "units": [
@@ -13335,6 +13335,7 @@
         "mount 한 뒤 백그라운드에서"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 0
       },
       {
@@ -13348,6 +13349,7 @@
         "fsck"
        ],
        "answer": false,
+       "prof": true,
        "introCard": 0
       },
       {
@@ -13390,6 +13392,7 @@
         "저널"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 1
       },
       {
@@ -13468,6 +13471,7 @@
         "파일 이름이 알파벳 순인지"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 2
       },
       {
@@ -13488,6 +13492,7 @@
         "저널이 필요하다"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 3
       },
       {
@@ -13564,6 +13569,7 @@
         "bitmap 을 쓰지 않는다"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 0
       },
       {
@@ -13584,6 +13590,7 @@
         "Extent tree"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 0
       },
       {
@@ -13661,6 +13668,7 @@
        "img": "duo/img/os22-p27-unsafe.png",
        "imgAlt": "저널: TxB, I[v2], B[v2], ??, TxE",
        "answer": false,
+       "prof": true,
        "introCard": 1
       },
       {
@@ -13681,6 +13689,7 @@
         "아무 일도 하지 않는다"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 2
       },
       {
@@ -13698,6 +13707,7 @@
         "Journal commit (TxE)",
         "Checkpoint (최종 위치에)"
        ],
+       "prof": true,
        "introCard": 1
       },
       {
@@ -13750,6 +13760,7 @@
        "img": "duo/img/os22-p28-twostep.png",
        "imgAlt": "두 단계 쓰기: 첫 줄 TxB id=1·I[v2]·B[v2]·Db, 둘째 줄에 TxE id=1 추가",
        "answer": true,
+       "prof": true,
        "introCard": 2
       },
       {
@@ -13768,6 +13779,55 @@
         "journalcommit"
        ],
        "introCard": 2
+      },
+      {
+       "id": "u22c-14",
+       "type": "mc",
+       "q": "data journaling 이 저널에 바뀐 몇 바이트가 아니라 블록 전체(I[v2], B[v2], Db)를 그대로 쓰는 방식을 무엇이라 하나?",
+       "explain": "교수 11/30 (18:19~21:22): \"we will write the full block … that is called physical logging\". 반대로 바꾼 동작(명령)만 적어 두고 다시 실행해서 복구하는 것이 logical logging. 게임 리플레이 비유 — 화면을 동영상으로 다 녹화 = physical, 사용자 입력만 기록해서 다시 돌리기 = logical.",
+       "src": "22강 p.24 · 🎙 11/30 수업 18:19",
+       "wiki": "data journaling",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "journaling"
+       ],
+       "choices": [
+        "physical logging",
+        "logical logging",
+        "metadata journaling",
+        "roll forward"
+       ],
+       "answer": 0,
+       "introCard": 0
+      },
+      {
+       "id": "u22c-15",
+       "type": "match",
+       "q": "게임 리플레이 비유와 logging 방식을 연결하시오",
+       "explain": "교수 11/30 (20:09~21:22). physical 은 크지만 그대로 덮어쓰면 끝, logical 은 작지만 다시 실행해야 한다.",
+       "src": "🎙 11/30 수업 20:09",
+       "wiki": "data journaling",
+       "prof": true,
+       "diff": 1,
+       "tags": [
+        "journaling"
+       ],
+       "pairs": [
+        [
+         "화면 전체를 동영상으로 녹화",
+         "physical logging — 블록 내용을 통째로"
+        ],
+        [
+         "사용자 입력만 기록해 다시 실행",
+         "logical logging — 바꾼 명령(연산)만"
+        ],
+        [
+         "data journaling 이 쓰는 것",
+         "physical logging"
+        ]
+       ],
+       "introCard": 0
       }
      ],
      "intro": [
@@ -13838,6 +13898,7 @@
         "circularlog",
         "circular journal"
        ],
+       "prof": true,
        "introCard": 0
       },
       {
@@ -13857,6 +13918,7 @@
         "첫 block group 과 마지막 block group"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 1
       },
       {
@@ -13971,6 +14033,7 @@
          "저널 없이 crash 뒤 디스크 전체를 검사"
         ]
        ],
+       "prof": true,
        "introCard": 2
       },
       {
@@ -13991,6 +14054,7 @@
         "Data"
        ],
        "answer": 0,
+       "prof": true,
        "introCard": 2
       },
       {
@@ -14025,6 +14089,7 @@
         "journaling mode"
        ],
        "answer": true,
+       "prof": true,
        "introCard": 2
       },
       {
@@ -14042,6 +14107,41 @@
         "data journaling",
         "journal mode"
        ],
+       "introCard": 2
+      },
+      {
+       "id": "u22d-14",
+       "type": "mc",
+       "q": "ext3/4 의 Writeback 모드를 일부러 고를 만한 경우는?",
+       "explain": "교수 11/30 (37:33~37:58): \"if we have another consistency method in the data block … we can use the write back method to increase the performance\". 기본은 Ordered.",
+       "src": "22강 p.35 · 🎙 11/30 수업 37:33",
+       "wiki": "ext3 journaling mode",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "journaling mode"
+       ],
+       "choices": [
+        "응용 쪽에 data 의 consistency 를 따로 챙기는 방법이 있어 파일 시스템의 순서 보장이 필요 없을 때 — 성능을 위해",
+        "디스크가 매우 작을 때",
+        "metadata 를 저널에 안 쓰고 싶을 때",
+        "crash 가 절대 안 날 때"
+       ],
+       "answer": 0,
+       "introCard": 2
+      },
+      {
+       "id": "u22d-15",
+       "type": "tf",
+       "q": "Ordered 모드는 metadata 만 저널에 쓰지만, data 블록을 metadata 보다 먼저 써서 \"metadata 가 맞으면 그 data 도 맞다\" 를 대부분 보장한다.",
+       "explain": "교수 11/30 (36:23~36:57). Writeback 은 이 순서를 무시해서 틀린 data 를 볼 가능성이 더 크다.",
+       "src": "22강 p.35 · 🎙 11/30 수업 36:23",
+       "wiki": "ext3 journaling mode",
+       "prof": true,
+       "tags": [
+        "journaling mode"
+       ],
+       "answer": true,
        "introCard": 2
       }
      ],
@@ -14062,6 +14162,1121 @@
        "title": "ext3/4 journaling mode",
        "body": "**Ordered**(기본): metadata 만 저널, data 는 metadata 를 저널에 쓰기 **전에** 최종 위치에. **Writeback**: metadata 만 저널, data 순서 상관없음 → inode 가 garbage 를 가리킬 수 있다. **Journal**: data 와 metadata 모두 저널에 먼저(data 를 두 번 씀).",
        "src": "22강 p.35"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "u23",
+   "title": "23강 Log-structured File Systems",
+   "desc": "순차 쓰기 · segment · imap · checkpoint region · garbage collection · crash recovery",
+   "lessons": [
+    {
+     "id": "u23a",
+     "title": "순차 쓰기 · write buffering · segment 크기",
+     "items": [
+      {
+       "id": "u23a-01",
+       "type": "mc",
+       "q": "LFS(log-structured file system)가 저장 공간을 다루는 방식은?",
+       "explain": "LFS 는 덮어쓰지 않고 항상 log 끝에 새 버전을 쓴다. 제자리 갱신은 FFS·ext 계열, journal 에 먼저 쓰고 checkpoint 로 다시 쓰는 것은 journaling(22강)이다.",
+       "src": "23강 p.2",
+       "wiki": "Log-structured File System",
+       "diff": 1,
+       "tags": [
+        "LFS"
+       ],
+       "choices": [
+        "저장 공간 전체를 거대한 log 로 보고 파일·디렉터리의 모든 갱신을 순서대로 이어 붙인다",
+        "inode table 을 고정 위치에 두고 제자리 갱신(in-place update)한다",
+        "journal 영역에만 먼저 쓰고 나중에 제자리에 다시 쓴다",
+        "cylinder group 마다 파일을 나눠 담는다"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 0
+      },
+      {
+       "id": "u23a-02",
+       "type": "match",
+       "q": "LFS 가 내세우는 장점과 그 이유를 연결하시오",
+       "explain": "22강 data journaling 은 같은 블록을 journal 과 최종 위치에 두 번 쓴다(double write). LFS 는 log 가 곧 최종 위치라 한 번만 쓴다.",
+       "src": "23강 p.2",
+       "wiki": "Log-structured File System",
+       "tags": [
+        "LFS"
+       ],
+       "pairs": [
+        [
+         "No consistent update problem",
+         "제자리 갱신이 없어 고치다 만 블록이 생기지 않는다"
+        ],
+        [
+         "No double writes",
+         "journal 에 한 번, 제자리에 또 한 번 쓰지 않는다"
+        ],
+        [
+         "excellent write performance",
+         "디스크는 sequential I/O 에 최적화돼 있다"
+        ]
+       ],
+       "prof": true,
+       "introCard": 0
+      },
+      {
+       "id": "u23a-03",
+       "type": "sa",
+       "q": "LFS 설계를 바탕으로 한 최신 파일 시스템의 예 하나는? (힌트: Linux 의 copy-on-write B-tree 파일 시스템)",
+       "explain": "p.2: F2FS, NetApp 의 WAFL, Btrfs, ZFS. 넷 중 아무거나 맞다.",
+       "src": "23강 p.2",
+       "wiki": "Log-structured File System",
+       "diff": 1,
+       "answer": "Btrfs",
+       "alts": [
+        "F2FS",
+        "ZFS",
+        "WAFL",
+        "NetApp's WAFL"
+       ],
+       "introCard": 0
+      },
+      {
+       "id": "u23a-04",
+       "type": "mc",
+       "q": "파일 블록 D 를 디스크 주소 A0 에 쓴 뒤, LFS 가 바로 이어서 쓰는 것은?",
+       "explain": "metadata 도 순서대로 log 에 붙는다. 그래서 inode 는 data 바로 뒤에 놓이고, 위치가 고정되지 않는다.",
+       "src": "23강 p.3~4",
+       "wiki": "Log-structured File System",
+       "tags": [
+        "LFS"
+       ],
+       "choices": [
+        "D 를 가리키는 inode I (blk[0]: A0) — D 바로 다음 자리에",
+        "inode table 의 고정 위치에 있는 inode",
+        "data bitmap",
+        "superblock"
+       ],
+       "answer": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23a-05",
+       "type": "mc",
+       "q": "블록 D[j,0] 을 A0 에 시각 T 에, D[j,1] 을 A1 에 시각 T + δ 에 쓴다. 주소는 연속인데도 느린 이유는?",
+       "explain": "\"순차 주소\" 만으로는 부족하고, 디스크에 한 번에 많이 연속으로 넘겨야 한다. 그래서 write buffering.",
+       "src": "23강 p.5",
+       "wiki": "segment와 write buffering",
+       "diff": 2,
+       "tags": [
+        "segment"
+       ],
+       "choices": [
+        "그 사이 디스크가 돌아가 A1 이 헤드를 지나가 버려, 거의 한 바퀴(T_rotate − δ)를 기다리는 rotational latency 가 생긴다",
+        "seek 거리가 멀어서",
+        "inode 를 매번 다시 읽어서",
+        "A1 이 다른 cylinder group 에 있어서"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 1
+      },
+      {
+       "id": "u23a-06",
+       "type": "cloze",
+       "q": "LFS 는 갱신을 메모리의 ___ 에 모았다가 충분히 쌓이면 한꺼번에 쓴다. 이렇게 한 번에 쓰는 큰 덩어리를 ___ 라고 한다.",
+       "explain": "p.6: D[j,0~3], I[j], D[k,0], I[k] 를 한 segment 로 A0~ 에 연속으로 쓴다.",
+       "src": "23강 p.6",
+       "wiki": "segment와 write buffering",
+       "tags": [
+        "segment"
+       ],
+       "answer": [
+        "write buffer",
+        "segment"
+       ],
+       "bank": [
+        "write buffer",
+        "segment",
+        "page table",
+        "journal",
+        "cylinder group",
+        "extent"
+       ],
+       "prof": true,
+       "introCard": 1
+      },
+      {
+       "id": "u23a-07",
+       "type": "num",
+       "q": "한 segment 에 D[j,0]~D[j,3] (A0~A3), inode I[j] (A4), D[k,0] (A5), inode I[k] 를 차례로 쓴다. I[k] 의 blk[0] 값은 A 몇 번인가?",
+       "explain": "D[k,0] 이 A5 에 있으므로 I[k] 의 blk[0] = A5. I[j] 는 blk[0..3] = A0..A3.",
+       "src": "23강 p.6",
+       "wiki": "segment와 write buffering",
+       "diff": 1,
+       "tags": [
+        "segment"
+       ],
+       "answer": 5,
+       "tol": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23a-08",
+       "type": "cloze",
+       "q": "한 번 쓰기에 걸리는 시간 $T_{write} = T_{position} + \\frac{D}{R_{peak}}$. 실제 쓰기 속도 $R_{effective} = \\frac{D}{___}$ 이다.",
+       "explain": "쓴 양 D 를 걸린 시간 전체(위치 잡기 + 전송)로 나눈다. D 가 클수록 고정 비용 T_position 이 묻혀(amortize) R_peak 에 가까워진다.",
+       "src": "23강 p.7",
+       "wiki": "segment 크기 계산",
+       "diff": 2,
+       "tags": [
+        "segment 크기"
+       ],
+       "answer": [
+        "T_position + D/R_peak"
+       ],
+       "bank": [
+        "T_position + D/R_peak",
+        "D/R_peak",
+        "T_position",
+        "R_peak × T_position"
+       ],
+       "introCard": 2
+      },
+      {
+       "id": "u23a-09",
+       "type": "order",
+       "q": "$R_{effective} = F \\times R_{peak}$ 를 D 에 대해 푸는 순서",
+       "explain": "양변에 분모를 곱하고 D 항을 한쪽으로 모은다.",
+       "src": "23강 p.8",
+       "wiki": "segment 크기 계산",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "segment 크기"
+       ],
+       "answer": [
+        "$\\frac{D}{T_{position} + D/R_{peak}} = F \\cdot R_{peak}$",
+        "$D = F \\cdot R_{peak} \\cdot T_{position} + F \\cdot D$",
+        "$D(1-F) = F \\cdot R_{peak} \\cdot T_{position}$",
+        "$D = \\frac{F}{1-F} \\cdot R_{peak} \\cdot T_{position}$"
+       ],
+       "introCard": 2
+      },
+      {
+       "id": "u23a-10",
+       "type": "num",
+       "q": "F = 0.9, $T_{position}$ = 10 ms, $R_{peak}$ = 100 MB/s 일 때 segment 크기 D 는 최소 몇 MB?",
+       "explain": "$D = \\frac{0.9}{0.1} \\times 100\\,\\text{MB/s} \\times 0.01\\,\\text{s} = 9 \\times 1 = 9$ MB. 슬라이드 결론 \"A segment size should be 9MB at least\".",
+       "src": "23강 p.8",
+       "wiki": "segment 크기 계산",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "segment 크기"
+       ],
+       "answer": 9,
+       "unit": "MB",
+       "tol": 0,
+       "introCard": 2
+      },
+      {
+       "id": "u23a-11",
+       "type": "num",
+       "q": "[변형] F = 0.95, $T_{position}$ = 10 ms, $R_{peak}$ = 100 MB/s 이면 D 는 몇 MB?",
+       "explain": "0.95/0.05 = 19 → 19 × 100 × 0.01 = 19 MB. F 를 0.9 → 0.95 로 조금만 올려도 필요한 buffer 가 두 배 넘게 커진다(F/(1−F) 가 1 근처에서 급증).",
+       "src": "23강 p.8 변형",
+       "wiki": "segment 크기 계산",
+       "diff": 3,
+       "tags": [
+        "segment 크기"
+       ],
+       "answer": 19,
+       "unit": "MB",
+       "tol": 0.001,
+       "introCard": 2
+      },
+      {
+       "id": "u23a-12",
+       "type": "num",
+       "q": "[변형] F = 0.5, $T_{position}$ = 8 ms, $R_{peak}$ = 200 MB/s 이면 D 는 몇 MB?",
+       "explain": "F/(1−F) = 1 → D = 200 × 0.008 = 1.6 MB. F = 0.5 는 \"전송 시간 = 위치 잡는 시간\" 인 지점이다.",
+       "src": "23강 p.8 변형",
+       "wiki": "segment 크기 계산",
+       "diff": 2,
+       "tags": [
+        "segment 크기"
+       ],
+       "answer": 1.6,
+       "unit": "MB",
+       "tol": 0.001,
+       "introCard": 2
+      },
+      {
+       "id": "u23a-13",
+       "type": "tf",
+       "q": "LFS 에서 segment 를 크게 잡을수록 positioning 비용이 더 많은 데이터에 나눠져 effective write rate 가 R_peak 에 가까워진다.",
+       "explain": "R_eff = D / (T_pos + D/R_peak). D → ∞ 이면 R_eff → R_peak.",
+       "src": "23강 p.7~8",
+       "wiki": "segment 크기 계산",
+       "diff": 1,
+       "tags": [
+        "segment 크기"
+       ],
+       "answer": true,
+       "introCard": 2
+      },
+      {
+       "id": "u23a-14",
+       "type": "mc",
+       "q": "segment 를 아주 크게 잡으면 생기는 손해는?",
+       "explain": "교수 11/30 (49:02~50:17): \"if we increase the size of the segments, then we have more chance to lose the data … trade-off between reliability and the performance\". 반대로 4 KB 단위로 쓰면 R_eff 가 크게 떨어진다.",
+       "src": "23강 p.8 · 🎙 11/30 수업 49:02",
+       "wiki": "segment 크기 계산",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "segment 크기"
+       ],
+       "choices": [
+        "crash 가 나면 메모리 buffer 에 있던 segment 만큼(예: 9 MB) 데이터를 잃을 수 있다 — 신뢰성과 성능의 trade-off",
+        "읽기가 느려진다",
+        "imap 이 커진다",
+        "inode 를 못 찾는다"
+       ],
+       "answer": 0,
+       "introCard": 2
+      },
+      {
+       "id": "u23a-15",
+       "type": "mc",
+       "q": "F2FS 처럼 LFS 구조가 flash(SSD)에 잘 맞는 이유는?",
+       "explain": "교수 11/30 (40:48~41:41): \"F2FS is actually designed for the flash … we should clear the blocks before write the data unlike the disk … writes the new data on the new block is very suited well for the flash\". SSD 는 아직 안 배웠다고 덧붙임.",
+       "src": "23강 p.2 · 🎙 11/30 수업 40:48",
+       "wiki": "Log-structured File System",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "LFS"
+       ],
+       "choices": [
+        "SSD 는 쓰기 전에 블록을 지워야(erase) 해서 제자리 덮어쓰기가 비싸고, LFS 는 늘 새 블록에 쓰기 때문",
+        "SSD 는 seek time 이 커서",
+        "SSD 에는 inode 가 없어서",
+        "SSD 는 순차 읽기만 빨라서"
+       ],
+       "answer": 0,
+       "introCard": 2
+      }
+     ],
+     "intro": [
+      {
+       "title": "LFS 란",
+       "body": "저장 공간 전체를 **거대한 log** 로 보고 모든 갱신(data·inode·imap)을 **끝에 이어 붙인다**. 제자리 갱신이 없어 ① consistent update problem 없음 ② journaling 같은 **double write 없음** ③ 디스크가 좋아하는 **sequential write**. 예: F2FS, WAFL, Btrfs, ZFS.",
+       "src": "23강 p.2"
+      },
+      {
+       "title": "순차만으로는 부족하다 → write buffering",
+       "body": "A0 에 쓰고 δ 뒤 A1 에 쓰면 그사이 디스크가 돌아 거의 한 바퀴(**T_rotate − δ**) 기다린다. 그래서 갱신을 메모리 **write buffer** 에 모았다가 한꺼번에 쓴다. 한 번에 쓰는 덩어리 = **segment** (예: D[j,0~3] A0~A3, I[j] A4, D[k,0] A5, I[k]).",
+       "src": "23강 p.3~6"
+      },
+      {
+       "title": "segment 크기 D",
+       "body": "$T_{write} = T_{position} + D/R_{peak}$, $R_{eff} = \\frac{D}{T_{position} + D/R_{peak}}$. $R_{eff} = F \\cdot R_{peak}$ 로 놓고 풀면 $D = \\frac{F}{1-F} R_{peak} T_{position}$. F = 0.9, 10 ms, 100 MB/s → **9 MB**.",
+       "src": "23강 p.7~8"
+      }
+     ]
+    },
+    {
+     "id": "u23b",
+     "title": "inode map · checkpoint region · 읽기 경로",
+     "items": [
+      {
+       "id": "u23b-01",
+       "type": "mc",
+       "q": "보통 파일 시스템(FFS·vsfs)에서는 inode number 만 알면 inode 를 바로 찾는다. LFS 에서는 왜 안 되나?",
+       "explain": "20강 vsfs 는 inode table 위치가 고정이라 번호 × 크기로 주소를 계산했다. LFS 는 inode 를 제자리에 덮어쓰지 않는다.",
+       "src": "23강 p.9",
+       "wiki": "inode map",
+       "tags": [
+        "imap"
+       ],
+       "choices": [
+        "inode 가 log 에 순서대로 붙어 디스크 여기저기 흩어지고, 새로 쓸 때마다 위치가 바뀌어서",
+        "inode number 가 없어서",
+        "inode 가 메모리에만 있어서",
+        "inode table 이 너무 커서"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 0
+      },
+      {
+       "id": "u23b-02",
+       "type": "sa",
+       "q": "LFS 에서 inode number 를 그 inode 의 최신 디스크 주소로 바꿔 주는 간접 구조(indirection)의 이름은?",
+       "explain": "p.10: \"Solution is through indirection — Inode Map (imap)\". map[k] = I[k] 의 주소.",
+       "src": "23강 p.10",
+       "wiki": "inode map",
+       "prof": true,
+       "tags": [
+        "imap"
+       ],
+       "answer": "inode map",
+       "alts": [
+        "imap",
+        "Inode Map"
+       ],
+       "introCard": 0
+      },
+      {
+       "id": "u23b-03",
+       "type": "mc",
+       "q": "imap 을 디스크의 고정 위치에 두면(Option #1) 생기는 문제는?",
+       "explain": "그래서 Option #2: imap 조각(chunk)을 data·inode 와 함께 log 끝에 같이 쓴다.",
+       "src": "23강 p.10~11",
+       "wiki": "inode map",
+       "diff": 2,
+       "tags": [
+        "imap"
+       ],
+       "choices": [
+        "파일을 쓸 때마다 log 끝과 고정 위치 사이를 헤드가 오가야 해서(long disk arm movement) 순차 쓰기의 이점이 사라진다",
+        "imap 이 너무 작아진다",
+        "inode 를 찾을 수 없다",
+        "crash 에 강해진다"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 0
+      },
+      {
+       "id": "u23b-04",
+       "type": "cloze",
+       "q": "Option #2 에서 한 번의 쓰기로 log 에 붙는 순서: D (A0) → ___ (A1, blk[0]: A0) → ___ 조각 (A2, map[k]: A1)",
+       "explain": "data → 그 data 를 가리키는 inode → 그 inode 를 가리키는 imap 조각. 모두 한 덩어리로 순차 쓰기.",
+       "src": "23강 p.11",
+       "wiki": "inode map",
+       "diff": 1,
+       "tags": [
+        "imap"
+       ],
+       "answer": [
+        "I[k]",
+        "imap"
+       ],
+       "bank": [
+        "I[k]",
+        "imap",
+        "CR",
+        "SS",
+        "bitmap"
+       ],
+       "introCard": 0
+      },
+      {
+       "id": "u23b-05",
+       "type": "mc",
+       "q": "imap 조각도 log 여기저기 흩어진다. 그럼 최신 imap 은 어디서 찾나?",
+       "explain": "p.12: 파일 찾기를 시작할 고정 위치가 하나는 있어야 한다. 그것이 CR.",
+       "src": "23강 p.12",
+       "wiki": "checkpoint region",
+       "prof": true,
+       "tags": [
+        "checkpoint region"
+       ],
+       "choices": [
+        "디스크의 고정 위치에 있는 checkpoint region(CR) — 최신 imap 조각들의 주소를 담는다",
+        "superblock 의 inode table",
+        "segment summary block",
+        "각 inode 안"
+       ],
+       "answer": 0,
+       "introCard": 0
+      },
+      {
+       "id": "u23b-06",
+       "type": "mc",
+       "q": "CR 을 자주(매 쓰기마다) 갱신하지 않는 이유와 실제 주기는?",
+       "explain": "\"Only updated periodically (e.g., every 30 seconds) — Performance is not ill-affected.\"",
+       "src": "23강 p.12",
+       "wiki": "checkpoint region",
+       "diff": 2,
+       "tags": [
+        "checkpoint region"
+       ],
+       "choices": [
+        "고정 위치라 매번 쓰면 순차 쓰기가 깨지므로 주기적으로만(예: 30초마다) 갱신한다 — 그래서 성능에 거의 영향 없음",
+        "CR 은 읽기 전용이라 갱신하지 않는다",
+        "매 쓰기마다 갱신한다",
+        "crash 가 날 때만 갱신한다"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 1
+      },
+      {
+       "id": "u23b-07",
+       "type": "order",
+       "q": "LFS 에서 파일 블록 하나를 처음 읽는 순서",
+       "explain": "p.13 그대로. 2단계 뒤로는 imap 이 메모리에 있으니, 그다음부터는 inode → data 만 읽으면 되고 보통 FS 와 같은 수준이 된다.",
+       "src": "23강 p.13",
+       "wiki": "LFS 읽기 경로",
+       "prof": true,
+       "tags": [
+        "LFS 읽기"
+       ],
+       "answer": [
+        "checkpoint region 읽기",
+        "inode map 전체를 읽어 메모리에 캐시",
+        "imap 으로 찾은 최신 inode 읽기",
+        "inode 의 direct/indirect/doubly-indirect pointer 로 데이터 블록 읽기"
+       ],
+       "introCard": 0
+      },
+      {
+       "id": "u23b-08",
+       "type": "tf",
+       "q": "LFS 에서 파일 하나를 읽을 때마다 checkpoint region 과 imap 전체를 디스크에서 다시 읽는다.",
+       "explain": "imap 은 한 번 읽어 메모리에 캐시한다(p.13 2단계). 이후에는 imap(메모리) → inode → data.",
+       "src": "23강 p.13",
+       "wiki": "LFS 읽기 경로",
+       "diff": 2,
+       "tags": [
+        "LFS 읽기"
+       ],
+       "answer": false,
+       "introCard": 0
+      },
+      {
+       "id": "u23b-09",
+       "type": "mc",
+       "q": "LFS 의 디렉터리는?",
+       "explain": "p.14: D[dir] 에 (foo, k), I[dir] 이 D[dir] 을 가리키고, imap 의 map[dir] 이 I[dir] 을 가리킨다.",
+       "src": "23강 p.14",
+       "wiki": "LFS 읽기 경로",
+       "tags": [
+        "LFS 읽기"
+       ],
+       "choices": [
+        "보통 UNIX FS 와 같다 — 데이터 블록에 (이름, inode number) 쌍을 담은 파일",
+        "imap 안에 들어 있다",
+        "CR 안에 들어 있다",
+        "디렉터리가 따로 없다"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 2
+      },
+      {
+       "id": "u23b-10",
+       "type": "num",
+       "q": "디렉터리까지 쓴 log: D[k] (A0) · I[k] (A1, blk[0]: A0) · D[dir] (A2, 내용 (foo, k)) · I[dir] (A3, blk[0]: A2) · imap (map[k]: A1, map[dir]: A3). 파일 foo 의 데이터를 읽을 때 따라가는 마지막 주소는 A 몇?",
+       "explain": "imap[dir] → A3 의 I[dir] → A2 의 D[dir] 에서 foo → k → imap[k] → A1 의 I[k] → blk[0] = A0 의 D[k].",
+       "src": "23강 p.14",
+       "wiki": "LFS 읽기 경로",
+       "diff": 2,
+       "tags": [
+        "LFS 읽기"
+       ],
+       "answer": 0,
+       "tol": 0,
+       "introCard": 2
+      },
+      {
+       "id": "u23b-11",
+       "type": "tf",
+       "q": "LFS 의 디렉터리 엔트리는 파일의 inode 주소가 아니라 inode number 를 담는다. 그래서 inode 가 새 위치로 옮겨 써져도 디렉터리는 다시 쓸 필요가 없다.",
+       "explain": "주소 변환은 imap 이 맡는다. 디렉터리가 주소를 직접 담았다면 inode 가 움직일 때마다 디렉터리 → 부모 디렉터리… 로 갱신이 루트까지 번진다(recursive update problem, OSTEP 43장).",
+       "src": "23강 p.14 · OSTEP 43",
+       "wiki": "inode map",
+       "diff": 3,
+       "tags": [
+        "imap"
+       ],
+       "answer": true,
+       "introCard": 2
+      },
+      {
+       "id": "u23b-12",
+       "type": "match",
+       "q": "LFS 구조와 역할을 연결하시오",
+       "explain": "찾는 길: CR → imap → inode → data. 디렉터리는 이름을 번호로만 바꾼다.",
+       "src": "23강 p.10~14",
+       "wiki": "inode map",
+       "tags": [
+        "imap"
+       ],
+       "pairs": [
+        [
+         "imap",
+         "inode number → 최신 inode 주소"
+        ],
+        [
+         "checkpoint region",
+         "최신 imap 조각들의 주소 (고정 위치)"
+        ],
+        [
+         "inode",
+         "파일 블록들의 주소"
+        ],
+        [
+         "directory",
+         "이름 → inode number"
+        ]
+       ],
+       "introCard": 0
+      }
+     ],
+     "intro": [
+      {
+       "title": "inode 가 흩어진다 → imap",
+       "body": "LFS 의 inode 는 log 여기저기에 있고 쓸 때마다 위치가 바뀐다. **inode map(imap)**: inode number → 최신 inode 주소. imap 도 고정 위치에 두면 헤드가 오가야 하므로 **imap 조각을 data·inode 와 같이 log 에 쓴다** (D A0 → I[k] A1 → imap A2).",
+       "src": "23강 p.9~11"
+      },
+      {
+       "title": "checkpoint region(CR)",
+       "body": "디스크의 **고정 위치** 하나. 최신 imap 조각들의 주소를 담는다. 매번 쓰면 순차 쓰기가 깨지니 **주기적으로(예: 30초)** 만 갱신.",
+       "src": "23강 p.12"
+      },
+      {
+       "title": "읽기 경로와 디렉터리",
+       "body": "① CR 읽기 ② imap 전체를 읽어 **메모리에 캐시** ③ 최신 inode ④ direct/indirect pointer 로 data. 디렉터리는 보통 UNIX 와 같은 (이름, **inode number**) 파일 — 번호라서 inode 가 옮겨져도 디렉터리를 다시 쓸 필요가 없다.",
+       "src": "23강 p.13~14"
+      }
+     ]
+    },
+    {
+     "id": "u23c",
+     "title": "garbage collection · segment summary · hot/cold",
+     "items": [
+      {
+       "id": "u23c-01",
+       "type": "mc",
+       "q": "LFS 에서 garbage 가 생기는 이유는?",
+       "explain": "p.15: \"LFS keeps writing newer version of file to new locations … leaves the older versions … call as garbage\".",
+       "src": "23강 p.15",
+       "wiki": "LFS garbage collection",
+       "diff": 1,
+       "tags": [
+        "GC"
+       ],
+       "choices": [
+        "항상 새 위치에 새 버전을 쓰므로 옛 버전의 data·inode 가 디스크에 남기 때문",
+        "crash 때문에",
+        "bitmap 이 없어서",
+        "디렉터리가 커서"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 0
+      },
+      {
+       "id": "u23c-02",
+       "type": "mc",
+       "q": "데이터 블록이 하나인 파일 k 의 그 블록을 덮어쓰면(overwrite) garbage 가 되는 것은?",
+       "explain": "새 D0 와 새 I[k](blk[0]: A4)를 쓰니 A0 의 옛 D0 와 옛 I[k] 모두 쓸모없다.",
+       "src": "23강 p.16",
+       "wiki": "LFS garbage collection",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "GC"
+       ],
+       "choices": [
+        "옛 data 블록과 옛 inode 둘 다",
+        "옛 inode 만",
+        "옛 data 블록만",
+        "아무것도 안 된다"
+       ],
+       "answer": 0,
+       "introCard": 0
+      },
+      {
+       "id": "u23c-03",
+       "type": "mc",
+       "q": "같은 파일 k 에 블록 D1 을 덧붙이면(append) garbage 가 되는 것은?",
+       "explain": "새 I[k] = blk[0]: A0, blk[1]: A4. D0 는 그대로 live.",
+       "src": "23강 p.16",
+       "wiki": "LFS garbage collection",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "GC"
+       ],
+       "choices": [
+        "옛 inode 만 — 옛 D0 는 새 inode 가 여전히 가리킨다(blk[0]: A0)",
+        "옛 data 와 옛 inode 둘 다",
+        "옛 data 만",
+        "아무것도 안 된다"
+       ],
+       "answer": 0,
+       "introCard": 0
+      },
+      {
+       "id": "u23c-04",
+       "type": "mc",
+       "q": "옛 버전을 다루는 두 방법 중 LFS 가 고른 것은?",
+       "explain": "versioning file system 은 옛 버전을 남겨 복원을 돕는 방식으로 대비됐다. LFS 는 segment-by-segment 로 청소(cleaning).",
+       "src": "23강 p.17",
+       "wiki": "LFS garbage collection",
+       "tags": [
+        "GC"
+       ],
+       "choices": [
+        "garbage collection — 최신 live 버전만 남기고 옛 dead 버전을 주기적으로 지운다(segment 단위)",
+        "versioning — 옛 버전을 남겨 사용자가 복원할 수 있게",
+        "모든 옛 버전을 즉시 지운다",
+        "옛 버전을 다른 디스크로 옮긴다"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 0
+      },
+      {
+       "id": "u23c-05",
+       "type": "tf",
+       "q": "LFS 의 garbage collection 은 블록 하나 단위로 빈 자리를 찾아 그 자리에 새 데이터를 채워 넣는다.",
+       "explain": "GC 는 segment 단위다. 몇 segment 를 읽어 live 블록만 모아 새 segment 로 쓰고, 옛 segment 는 통째로 비운다 — 그래야 다음 쓰기도 큰 순차 쓰기가 된다.",
+       "src": "23강 p.17",
+       "wiki": "LFS garbage collection",
+       "diff": 2,
+       "tags": [
+        "GC"
+       ],
+       "answer": false,
+       "introCard": 0
+      },
+      {
+       "id": "u23c-06",
+       "type": "sa",
+       "q": "각 segment 머리에 있으며, 데이터 블록마다 (inode number, 파일 안 offset) 을 적어 둔 블록의 이름은?",
+       "explain": "p.18: A0: (k, 0) = \"block A0 contains 0-th block for the inode # k\".",
+       "src": "23강 p.18",
+       "wiki": "segment summary와 liveness",
+       "prof": true,
+       "tags": [
+        "segment summary"
+       ],
+       "answer": "segment summary block",
+       "alts": [
+        "segment summary",
+        "SS"
+       ],
+       "introCard": 1
+      },
+      {
+       "id": "u23c-07",
+       "type": "order",
+       "q": "주소 A0 의 블록 D 가 live 인지 판정하는 순서",
+       "explain": "p.19 4단계. \"The block is live if the latest inode indicates the block.\"",
+       "src": "23강 p.19",
+       "wiki": "segment summary와 liveness",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "segment summary"
+       ],
+       "answer": [
+        "segment summary 에서 inode number N 과 블록 번호 T 를 찾는다",
+        "imap(메모리)으로 N 의 위치를 찾아 inode 를 읽는다",
+        "inode 에서 T 번째 블록의 주소를 본다",
+        "그 주소가 정확히 A0 이면 live, 아니면 dead"
+       ],
+       "introCard": 1
+      },
+      {
+       "id": "u23c-08",
+       "type": "num",
+       "q": "segment summary 에 A7: (k, 2). 최신 I[k] 의 blk[2] = A12 다. A7 의 블록은 live 면 1, dead 면 0 으로 쓰시오.",
+       "explain": "최신 inode 가 그 블록(파일 k 의 2번째)을 A12 에서 찾는다 → A7 은 옛 버전 = dead. 청소할 때 A7 은 버린다.",
+       "src": "23강 p.19 변형",
+       "wiki": "segment summary와 liveness",
+       "diff": 2,
+       "tags": [
+        "segment summary"
+       ],
+       "answer": 0,
+       "tol": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23c-09",
+       "type": "num",
+       "q": "segment summary 에 A3: (j, 1). 최신 I[j] 의 blk[1] = A3. live 면 1, dead 면 0?",
+       "explain": "최신 inode 가 정확히 A3 을 가리킨다 → live. 청소 때 새 segment 로 옮겨 쓴다(그때 I[j] 도 새로 써야 한다).",
+       "src": "23강 p.19 변형",
+       "wiki": "segment summary와 liveness",
+       "diff": 2,
+       "tags": [
+        "segment summary"
+       ],
+       "answer": 1,
+       "tol": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23c-10",
+       "type": "mc",
+       "q": "LFS 가 청소(cleaning)를 하는 때로 맞지 않는 것은?",
+       "explain": "p.20: when the disk is full · during idle time · periodically.",
+       "src": "23강 p.20",
+       "wiki": "LFS garbage collection",
+       "diff": 1,
+       "tags": [
+        "hot/cold"
+       ],
+       "choices": [
+        "파일을 읽을 때마다",
+        "디스크가 찼을 때",
+        "한가한 때(idle time)",
+        "주기적으로"
+       ],
+       "answer": 0,
+       "prof": true,
+       "introCard": 2
+      },
+      {
+       "id": "u23c-11",
+       "type": "match",
+       "q": "segment 종류와 설명을 연결하시오",
+       "explain": "p.20: \"Clean cold segment sooner and hot segment later.\" hot 은 기다릴수록 공짜로 비워진다.",
+       "src": "23강 p.20",
+       "wiki": "LFS garbage collection",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "hot/cold"
+       ],
+       "pairs": [
+        [
+         "hot segment",
+         "자주 덮어써진다 — 기다리면 더 많은 블록이 dead 가 된다"
+        ],
+        [
+         "cold segment",
+         "비교적 안정적 — dead 블록 몇 개, 나머지는 오래 live"
+        ],
+        [
+         "먼저 청소",
+         "cold segment"
+        ],
+        [
+         "나중에 청소",
+         "hot segment"
+        ]
+       ],
+       "introCard": 2
+      },
+      {
+       "id": "u23c-12",
+       "type": "tf",
+       "q": "hot segment 를 먼저 청소하는 것이 유리하다. 덮어쓰기가 잦아 dead 블록이 많기 때문이다.",
+       "explain": "반대. 지금 청소하면 아직 live 인 블록을 옮겨 써야 하는데, 조금만 기다리면 그 블록들도 곧 덮어써져 dead 가 된다. 그래서 hot 은 나중에, cold 는 먼저.",
+       "src": "23강 p.20",
+       "wiki": "LFS garbage collection",
+       "diff": 3,
+       "tags": [
+        "hot/cold"
+       ],
+       "answer": false,
+       "introCard": 2
+      },
+      {
+       "id": "u23c-13",
+       "type": "mc",
+       "q": "journaling 은 circular queue 로 저널 공간을 다시 쓰는데, LFS 는 왜 그렇게 못 하고 garbage collection 이 필요한가?",
+       "explain": "교수 11/30 질문 (58:22~60:25): journal 은 main structure 로 반영(checkpoint)되면 앞에서부터 차례로 버려도 된다. LFS 는 log 가 곧 main structure 라 A0 는 stale 인데 바로 옆 블록은 live 일 수 있다 → live 만 골라 옮기는 GC.",
+       "src": "23강 p.15 · 🎙 11/30 수업 58:22",
+       "wiki": "LFS garbage collection",
+       "prof": true,
+       "diff": 3,
+       "tags": [
+        "GC"
+       ],
+       "choices": [
+        "journal 의 내용은 모두 임시라 오래된 것부터 순서대로 필요 없어지지만, LFS 에서는 어떤 블록이 stale 이 될지가 사용자 접근에 따라 무작위라서",
+        "LFS 는 log 가 없어서",
+        "circular queue 가 너무 느려서",
+        "LFS 는 checkpoint 가 없어서"
+       ],
+       "answer": 0,
+       "introCard": 0
+      },
+      {
+       "id": "u23c-14",
+       "type": "mc",
+       "q": "segment summary block 이 GC 에서 하는 핵심 역할은?",
+       "explain": "교수 11/30 (65:32~67:09): data 블록 안에는 어느 inode 의 것인지 정보가 없다. SS 가 없으면 최신 imap 으로 모든 inode 를 읽어 live 블록을 표시해야 한다.",
+       "src": "23강 p.18~19 · 🎙 11/30 수업 65:32",
+       "wiki": "segment summary와 liveness",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "segment summary"
+       ],
+       "choices": [
+        "data 블록 → 그 블록을 가진 inode 의 역방향 매핑(inverse mapping) — 그래서 파일 시스템 전체를 훑지 않고 segment 단위로 liveness 를 판정한다",
+        "segment 의 압축",
+        "imap 의 백업",
+        "checkpoint region 의 위치 기록"
+       ],
+       "answer": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23c-15",
+       "type": "tf",
+       "q": "versioning file system 이라도 디스크가 유한하니 가장 오래된 버전은 결국 지워야 하므로 garbage collection 이 필요하다.",
+       "explain": "교수 11/30 (62:40~62:57): \"Even if you use the versioning file system, you will remove the oldest version … keep the three months data … so we need the garbage collection\".",
+       "src": "23강 p.17 · 🎙 11/30 수업 62:40",
+       "wiki": "LFS garbage collection",
+       "prof": true,
+       "tags": [
+        "GC"
+       ],
+       "answer": true,
+       "introCard": 0
+      }
+     ],
+     "intro": [
+      {
+       "title": "garbage",
+       "body": "새 버전을 늘 새 자리에 쓰니 옛 버전이 남는다. 블록 하나짜리 파일을 **덮어쓰면** 옛 data + 옛 inode 가 garbage, **덧붙이면** 옛 inode 만 garbage. LFS 는 versioning 대신 **segment 단위 GC(cleaning)**.",
+       "src": "23강 p.15~17"
+      },
+      {
+       "title": "segment summary 와 liveness",
+       "body": "segment 머리의 **segment summary block**: 블록마다 (inode number N, offset T). 판정: SS 에서 (N, T) → imap 으로 N 의 inode → inode 의 T 번째 주소 → **그 주소가 지금 블록 주소와 같으면 live**, 아니면 dead.",
+       "src": "23강 p.18~19"
+      },
+      {
+       "title": "언제·무엇을 청소하나",
+       "body": "언제: 디스크가 찼을 때 · idle time · 주기적으로. 무엇을: **cold segment 먼저, hot segment 나중** — hot 은 기다리면 블록들이 더 덮어써져 공짜로 dead 가 된다.",
+       "src": "23강 p.20"
+      }
+     ]
+    },
+    {
+     "id": "u23d",
+     "title": "crash recovery — CR 두 개 · roll forward",
+     "items": [
+      {
+       "id": "u23d-01",
+       "type": "order",
+       "q": "LFS 의 평소 쓰기 흐름",
+       "explain": "p.21 첫 문단. CR 은 log 의 head·tail segment 를 가리키고, segment 마다 다음 segment 를 가리키는 포인터가 있다.",
+       "src": "23강 p.21",
+       "wiki": "LFS crash recovery",
+       "tags": [
+        "crash recovery"
+       ],
+       "answer": [
+        "갱신을 segment 에 buffering",
+        "segment 를 디스크(log)에 쓴다",
+        "주기적으로 checkpoint region 갱신"
+       ],
+       "introCard": 0
+      },
+      {
+       "id": "u23d-02",
+       "type": "mc",
+       "q": "LFS 에서 crash 가 날 수 있는 두 지점은?",
+       "explain": "p.21: \"Crashes could happen while writing either to the CR or to a segment.\" 두 경우를 따로 다룬다.",
+       "src": "23강 p.21",
+       "wiki": "LFS crash recovery",
+       "tags": [
+        "crash recovery"
+       ],
+       "choices": [
+        "CR 을 쓰는 도중, 또는 segment 를 쓰는 도중",
+        "imap 을 읽는 도중, 또는 inode 를 읽는 도중",
+        "GC 를 시작하기 전, 또는 끝난 뒤",
+        "부팅 중, 또는 종료 중"
+       ],
+       "answer": 0,
+       "introCard": 0
+      },
+      {
+       "id": "u23d-03",
+       "type": "mc",
+       "q": "Case 1 (CR 을 쓰다 crash) 대책으로 옳은 것은?",
+       "explain": "p.22. 앞뒤 timestamp 가 다르면 쓰다 만 CR 이라 무시하고 다른 CR 을 쓴다.",
+       "src": "23강 p.22",
+       "wiki": "LFS crash recovery",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "crash recovery"
+       ],
+       "choices": [
+        "CR 을 두 개 두고 번갈아 쓴다. 각 CR 은 header(timestamp) → body → 마지막 블록(같은 timestamp) 순으로 쓰고, 두 timestamp 가 같은 CR 중 최신 것을 쓴다",
+        "CR 을 journal 에 먼저 쓴다",
+        "fsck 로 CR 을 다시 만든다",
+        "CR 을 쓰기 전에 모든 segment 를 지운다"
+       ],
+       "answer": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23d-04",
+       "type": "num",
+       "q": "CR1 은 header TS = 100, 마지막 블록 TS = 100. CR2 는 header TS = 130, 마지막 블록 TS = 0(쓰다 멈춤). recovery 에 쓰는 CR 은 몇 번?",
+       "explain": "CR2 는 header·tail timestamp 가 달라 불완전 → 버림. 일관된 CR 중 최신인 CR1 (TS 100) 을 쓴다.",
+       "src": "23강 p.22 변형",
+       "wiki": "LFS crash recovery",
+       "diff": 2,
+       "tags": [
+        "crash recovery"
+       ],
+       "answer": 1,
+       "unit": "번",
+       "tol": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23d-05",
+       "type": "num",
+       "q": "CR1: 앞뒤 TS 모두 200. CR2: 앞뒤 TS 모두 230. 쓰는 CR 은 몇 번?",
+       "explain": "둘 다 일관됐으면 더 최신(TS 큰) CR2.",
+       "src": "23강 p.22 변형",
+       "wiki": "LFS crash recovery",
+       "diff": 1,
+       "tags": [
+        "crash recovery"
+       ],
+       "answer": 2,
+       "unit": "번",
+       "tol": 0,
+       "introCard": 1
+      },
+      {
+       "id": "u23d-06",
+       "type": "tf",
+       "q": "LFS 는 CR 을 쓸 때 header 에만 timestamp 를 적는다.",
+       "explain": "앞(header)과 끝(last block)에 같은 timestamp 를 적어야 중간에 끊긴 것을 알아챌 수 있다.",
+       "src": "23강 p.22",
+       "wiki": "LFS crash recovery",
+       "diff": 1,
+       "tags": [
+        "crash recovery"
+       ],
+       "answer": false,
+       "introCard": 0
+      },
+      {
+       "id": "u23d-07",
+       "type": "mc",
+       "q": "Case 2 (segment 를 쓰다 crash) 에서 마지막 CR 만 믿으면 생기는 문제는?",
+       "explain": "p.23. 그래서 CR 이후에 써진 segment 를 따라가며 살린다 = roll forward.",
+       "src": "23강 p.23",
+       "wiki": "LFS crash recovery",
+       "diff": 2,
+       "tags": [
+        "roll forward"
+       ],
+       "choices": [
+        "CR 은 30초마다라서 마지막 일관된 스냅샷이 꽤 오래돼, 그 뒤에 잘 써진 segment 들이 버려진다",
+        "CR 이 깨진다",
+        "imap 이 사라진다",
+        "아무 문제 없다"
+       ],
+       "answer": 0,
+       "introCard": 2
+      },
+      {
+       "id": "u23d-08",
+       "type": "order",
+       "q": "roll forward 순서",
+       "explain": "p.23 ①②③. segment 마다 다음 segment 포인터가 있어서 따라갈 수 있다.",
+       "src": "23강 p.23",
+       "wiki": "LFS crash recovery",
+       "prof": true,
+       "diff": 2,
+       "tags": [
+        "roll forward"
+       ],
+       "answer": [
+        "마지막 CR(예: CR1) 에서 시작",
+        "CR 에서 log 의 끝(tail)을 찾는다",
+        "그 다음 segment 들을 따라 읽으며 유효한 갱신을 복구"
+       ],
+       "introCard": 1
+      },
+      {
+       "id": "u23d-09",
+       "type": "sa",
+       "q": "crash 뒤 마지막 checkpoint 이후에 써진 segment 들을 따라가며 갱신을 되살리는 기법의 이름은?",
+       "explain": "OSTEP 43.12: 데이터베이스에서 온 용어. 마지막 CR 의 tail 다음 segment 부터 읽는다.",
+       "src": "23강 p.23",
+       "wiki": "LFS crash recovery",
+       "tags": [
+        "roll forward"
+       ],
+       "answer": "roll forward",
+       "alts": [
+        "roll-forward",
+        "rollforward"
+       ],
+       "introCard": 2
+      },
+      {
+       "id": "u23d-10",
+       "type": "match",
+       "q": "crash consistency 기법과 핵심 동작을 연결하시오",
+       "explain": "22강(fsck, journaling)과 23강(LFS)을 한 줄씩 비교. LFS 는 제자리 갱신이 없어 double write 도 없다.",
+       "src": "22·23강",
+       "wiki": "LFS crash recovery",
+       "diff": 2,
+       "tags": [
+        "crash recovery"
+       ],
+       "pairs": [
+        [
+         "fsck",
+         "crash 뒤 디스크 전체를 검사해 고친다(느림)"
+        ],
+        [
+         "journaling",
+         "먼저 journal 에 쓰고 commit 뒤 제자리에 checkpoint"
+        ],
+        [
+         "LFS",
+         "log 가 곧 최종 위치, CR 두 개 + roll forward"
+        ]
+       ],
+       "introCard": 2
+      },
+      {
+       "id": "u23d-11",
+       "type": "tf",
+       "q": "LFS 는 갱신을 log 끝에만 쓰므로 제자리 갱신 FS 의 \"inode 는 새로 썼는데 bitmap 은 옛것\" 같은 제자리 갱신 불일치가 생기지 않는다.",
+       "explain": "p.2 \"No consistent update problem\". 남는 문제는 CR·segment 를 쓰다 끊기는 경우뿐이고, 그건 CR 두 개와 roll forward 로 다룬다.",
+       "src": "23강 p.2, p.21~23",
+       "wiki": "LFS crash recovery",
+       "diff": 2,
+       "tags": [
+        "crash recovery"
+       ],
+       "answer": true,
+       "introCard": 2
+      }
+     ],
+     "intro": [
+      {
+       "title": "log 구조와 crash 지점",
+       "body": "평소: segment 에 buffering → segment 쓰기 → 주기적으로 CR 갱신. CR 은 head·tail segment 를 가리키고 segment 마다 다음 segment 포인터. crash 는 **CR 쓰는 중** 또는 **segment 쓰는 중**.",
+       "src": "23강 p.21"
+      },
+      {
+       "title": "Case 1: CR 쓰다 crash",
+       "body": "**CR 을 두 개** 두고 번갈아 쓴다. header(timestamp) → body → 마지막 블록(같은 timestamp). 앞뒤 timestamp 가 다르면 쓰다 만 것 → 버림. **일관된 CR 중 최신** 을 쓴다.",
+       "src": "23강 p.22"
+      },
+      {
+       "title": "Case 2: segment 쓰다 crash → roll forward",
+       "body": "CR 은 30초마다라 마지막 스냅샷이 오래됐을 수 있다. **roll forward**: 마지막 CR 에서 log 끝을 찾고 → 그다음 segment 들을 따라 읽어 유효한 갱신을 살린다. (22강 fsck·journaling 과 비교해 두기)",
+       "src": "23강 p.23"
       }
      ]
     }
