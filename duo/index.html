@@ -1203,14 +1203,35 @@ body.bed #intro .ibody { font-size: 19px; }
     });
     return { done: done, due: due, left: Math.max(0, REVIEW_CAP - done) };
   }
-  /** 전과목 기한 지난 문항 중 기억 확률이 가장 낮은 것부터 */
+  /** 전과목 기한 지난 문항 — 반반 섞기 (2026-11-30 사용자 선택)
+   *  예전엔 기억 확률 낮은 순만 써서 40개가 매일 전부 오답 출신이었다(틀린 문항은 stability 가 작아 늘 맨 앞).
+   *  ① 24시간 안에 (레슨 재출제 아닌 시도로) 맞힌 문항은 쉰다
+   *  ② 오답 풀(틀린 적 있음, 기억 확률 낮은 순) 과 정답 풀(틀린 적 없음, 오래 안 본 순) 을 번갈아 뽑는다
+   *  ③ 시험이 가까운 과목은 조금 앞으로 (8일 이내부터, 최대 반나절~0.15 만큼) */
   function dueItems(n) {
-    var now = Date.now(), all = [];
+    var now = Date.now(), wrong = [], clean = [];
     ORDER.forEach(function (cid) {
-      var cd = DATA[cid];
-      cd.items.forEach(function (it) { var x = cd.st[it.id]; if (x && x.n && x.d <= now) { var r = D.recall(x, now); all.push({ it: it, r: (r == null ? 0 : r) - (it.prof ? 0.05 : 0) }); } });
+      var cd = DATA[cid], dd = dday(exam(cid).date), boost = (dd != null && dd >= 0 && dd <= 8) ? (8 - dd) / 8 : 0;
+      cd.items.forEach(function (it) {
+        var x = cd.st[it.id];
+        if (!x || !x.n || x.d > now) return;
+        if (x.b > 0 && x.lt && now - x.lt < DAY) return;           // ① 최근 24시간 안에 맞힌 것
+        if (x.w) {
+          var r = D.recall(x, now);
+          wrong.push({ it: it, k: (r == null ? 0 : r) - (it.prof ? 0.05 : 0) - 0.15 * boost });
+        } else {
+          clean.push({ it: it, k: (x.lt || 0) - (it.prof ? 0.5 : 0) * DAY - boost * DAY });
+        }
+      });
     });
-    return all.sort(function (a, b) { return a.r - b.r; }).slice(0, n).map(function (x) { return x.it; });
+    var by = function (a, b) { return a.k - b.k; };
+    wrong.sort(by); clean.sort(by);
+    var out = [], i = 0, j = 0;
+    while (out.length < n && (i < wrong.length || j < clean.length)) {     // ② 번갈아
+      if (i < wrong.length) out.push(wrong[i++].it);
+      if (out.length < n && j < clean.length) out.push(clean[j++].it);
+    }
+    return out;
   }
   function startDue() {
     var q = reviewQuota(), items = dueItems(Math.max(5, Math.min(15, q.left || 15)));
