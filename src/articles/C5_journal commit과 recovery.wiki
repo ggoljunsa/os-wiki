@@ -2,6 +2,8 @@ key: journal commit과 recovery
 title: journal commit과 recovery: TxE 를 따로 쓰는 이유
 category: 22강 FSCK and Journaling
 ---
+{info}22강 슬라이드 기준으로 쓰고, 11/30 수업 녹음(24:20~30:11)의 설명을 더했다.{/info}
+
 22강 p.26~30 을 다룬다. [[data journaling]] 의 처음 순서(Journal write → Checkpoint)에는 구멍이 하나 있다. 저널에 쓰는 '''도중에''' crash 가 나면 어떻게 되나? 슬라이드는 두 가지 쓰기 방식을 비교한 뒤, TxE 를 따로 떼어 쓰는 "Journal commit" 단계를 넣는다. 그리고 crash 뒤 저널을 읽어 복구하는 방법(recovery)을 정리한다.
 
 == 하나씩 쓰면 느리다 (p.26) ==
@@ -37,7 +39,7 @@ category: 22강 FSCK and Journaling
 
 [[img:L22-28.png|p.28 — 첫 단계에서 TxB(id=1)·I[v2]·B[v2]·Db 를 쓰고, 다 끝난 뒤 두 번째 단계에서 TxE(id=1) 하나만 쓴다|large]]
 
-해법은 TxE 만 떼어 내는 것이다. 위 그림의 윗줄이 첫 단계다. TxB, I[v2], B[v2], Db 네 블록은 한 번에 보낸다. 이 넷 사이의 순서는 디스크가 바꿔도 괜찮다. 넷이 '''다 끝난 것을 확인한 뒤''' 아랫줄처럼 TxE 를 따로 쓴다.
+해법은 TxE 만 떼어 내는 것이다. 위 그림의 윗줄이 첫 단계다. TxB, I[v2], B[v2], Db 네 블록은 한 번에 보낸다. 이 넷 사이의 순서는 디스크가 바꿔도 괜찮다. 넷이 '''다 끝난 것을 확인한 뒤''' 아랫줄처럼 TxE 를 따로 쓴다. 교수님은 이 순서를 "quite important to provide consistency" 라고 했다.[* 녹음 27:34. 그 앞(24:20~27:43)에서 하나씩 기다리면 느리고, 다섯을 한 번에 보내면 디스크가 순서를 바꿔 TxE 가 Db 보다 먼저 써질 수 있다는 것을 차례로 설명했다.]
 
 이렇게 하면 TxE 가 디스크에 있다는 것은 앞의 네 블록이 이미 다 쓰였다는 뜻이 된다. TxE 를 쓰는 순간 transaction 이 '''commit''' 된다. 그래서 이 단계를 '''Journal commit''' 이라 부른다.[* TxE 를 쓰다가 반쯤만 쓰이면 어떡하나? OSTEP 는 디스크가 512 바이트 sector 하나는 atomic 하게 쓴다고 보고, TxE 를 512 바이트 안에 넣어야 한다고 설명한다. 슬라이드에는 없는 이야기다.]
 

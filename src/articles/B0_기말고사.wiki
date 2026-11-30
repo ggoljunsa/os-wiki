@@ -29,7 +29,9 @@ category: 기말고사
 |-
 | '''21강''' Fast File System (수업 전, 슬라이드 기준 작성) || `21-Fast_File_System.pdf` 25쪽 || 옛 Unix FS 가 왜 느렸나 → cylinder group, 관련된 것끼리 같은 그룹에, 큰 파일은 chunk 로 · ext4 의 extent·preallocation·delayed allocation || [[Fast File System]]
 |-
-| '''22강''' FSCK and Journaling (11/25 수, 녹음 대기, 슬라이드 기준 작성) || `22-FSCK-and_Journaling.pdf` 37쪽 || 블록 셋을 쓰는 도중 crash 가 나면 무엇이 깨지나(Case 1a~2c) → fsck 로 전체 검사(느림) → journaling: TxB · 블록 · TxE 를 저널에 먼저, checkpoint, circular log, ext3/4 세 모드 || [[FSCK와 Journaling]]
+| '''22강''' FSCK and Journaling (11/25 수 p.1~12, 11/30 월 p.13~37, 녹음 有) || `22-FSCK-and_Journaling.pdf` 37쪽 || 블록 셋을 쓰는 도중 crash 가 나면 무엇이 깨지나(Case 1a~2c) → fsck 로 전체 검사(느림) → journaling: TxB · 블록 · TxE 를 저널에 먼저, checkpoint, circular log, ext3/4 세 모드 || [[FSCK와 Journaling]]
+|-
+| '''23강''' Log-structured File Systems (11/30 월 p.2~21 녹음 有, p.21~23 crash recovery 는 12/2 퀴즈 뒤) || `23-LFS.pdf` 25쪽 || 제자리에 덮어쓰지 않고 디스크 전체를 log 로 → write buffer·segment(9 MB 계산), inode 가 떠돌아 imap·checkpoint region, 옛 판은 segment summary 로 가려 GC, crash 는 CR 두 개 + roll forward || [[Log-structured File System]]
 |}
 
 == 13강 읽는 순서 ==
@@ -140,7 +142,7 @@ category: 기말고사
 # [[extent]]: 연속 구간 하나, 2^15 블록 = 128 MB (p.19~21) ⭐⭐
 # [[preallocation과 delayed allocation]]: fallocate, flush 때 할당, performance vs reliability (p.22~23) ⭐
 
-== 22강 읽는 순서 (녹음 대기) ==
+== 22강 읽는 순서 ==
 
 # [[FSCK와 Journaling]]: 영속 자료구조와 crash-consistency problem, 22강 전체 흐름, 슬라이드 오류 메모 (p.2~3)
 # [[crash consistency]]: inode 2 + Da 파일에 4 KB append → I[v2] · B[v2] · Db 세 쓰기, atomic 하게 옮기고 싶다 (p.4~7, p.12) ⭐⭐
@@ -150,6 +152,22 @@ category: 기말고사
 # [[journal commit과 recovery]]: 한 번에 쓰면 unsafe, TxE 를 따로(Journal commit), TxE 없으면 skip · 있으면 replay (p.26~30) ⭐⭐⭐
 # [[circular log]]: 저널이 차면, journal superblock 의 oldest·newest, 4 단계 Journal write → commit → Checkpoint → Free (p.31~34) ⭐⭐
 # [[ext3 journaling mode]]: Ordered(기본) · Writeback · Journal (p.35) ⭐⭐
+
+{info}🎙 22강은 11/25(p.1~12)와 11/30(p.13~37) 녹음을 반영했다([[FSCK와 Journaling]] 의 "실제 수업 기록"). 11/30 수업 질문 넷: fsck 가 효율적인가, 해결책은, logical logging 이란, 저널 크기를 제한하는 자료구조(circular queue). 23:06 무렵의 "checkpointing" 은 느슨한 표현이니 시험에서는 슬라이드 정의(commit = TxE 쓰기, checkpoint = 제자리에 쓰기)를 쓴다.{/info}
+
+== 23강 읽는 순서 ==
+
+# [[Log-structured File System]]: 왜 log 처럼 쓰나, 장점 셋, flash 적합성, 23강 전체 흐름, 11/30 수업 기록 (p.2)
+# [[segment와 write buffering]]: D 를 A0, inode 를 A1 에, 하나씩 쓰면 T_rotate − δ 대기, write buffer 와 segment (p.3~6) ⭐⭐
+# [[segment 크기 계산]]: $D = \frac{F}{1-F} \times R_{peak} \times T_{position}$, 90% → 9 MB, reliability vs performance (p.7~8) ⭐⭐⭐
+# [[inode map]]: inode 가 흩어진다, imap 을 고정 위치 vs log 에 같이 (p.9~11) ⭐⭐⭐
+# [[checkpoint region]]: 고정 위치, 최신 imap 조각 주소, 30초마다 (p.12) ⭐⭐
+# [[LFS 읽기 경로]]: CR → imap → inode → data, 디렉터리는 inode 번호를 적는다 (p.13~14) ⭐⭐
+# [[LFS garbage collection]]: 덮어쓰기·덧붙이기 garbage, journal 과 달리 circular queue 로 안 되는 이유, versioning, hybrid 시점, hot/cold (p.15~17, p.20) ⭐⭐⭐
+# [[segment summary와 liveness]]: SS = inverse mapping, live 판정 4 단계 (p.18~19) ⭐⭐⭐
+# [[LFS crash recovery]]: CR 두 개와 timestamp, roll forward (p.21~23, 12/2 수업 예정) ⭐⭐
+
+{info}🎙 23강은 11/30 녹음(38:15~71:07)으로 p.2~21 앞부분까지 반영했다. 공지: '''12/2(수) 퀴즈''', LFS crash recovery 는 퀴즈 뒤에 설명.{/info}
 
 == 시험 정보 ==
 

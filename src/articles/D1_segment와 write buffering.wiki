@@ -1,0 +1,87 @@
+key: segment와 write buffering
+title: segment와 write buffering: 모았다가 한 번에 쓴다
+category: 23강 Log-structured File Systems
+---
+23강 p.3~6 을 다룬다. LFS 의 첫 질문은 슬라이드 p.3 그대로다. "파일 시스템 상태에 대한 모든 갱신을 어떻게 디스크에 대한 순차 쓰기의 연속으로 바꿀까?"
+
+== data 와 inode 를 이어서 쓴다 (p.3~4) ==
+{def}p.3~4: "Writing the data block to disk might result in the following on-disk layout, with D written at disk address A0. Metadata (e.g., inodes) needs to be updated too. Write the inode I of the file to disk that points to the data block D. The inode is written sequentially."{/def}
+
+파일에 data 블록 D 하나를 쓴다고 하자. LFS 는 D 를 주소 A0 에 쓴다. data 만 쓰고 끝낼 수는 없다. 파일의 inode 도 "내 0 번 블록은 A0 에 있다" 로 바뀌어야 한다. 보통 파일 시스템이라면 inode table 의 정해진 칸으로 가서 inode 를 덮어쓸 것이다([[inode 주소 계산|20강]]). LFS 는 inode 도 D 바로 다음 칸 A1 에 쓴다. 디스크로 보면 이렇다.
+
+<pre class="ascii">
+  A0        A1
+ [ D ]  [ I        ]
+         blk[0]:A0
+</pre>
+
+inode 안의 `blk[0]:A0` 은 "이 파일의 0 번 블록은 A0 에 있다" 는 direct pointer 다([[multi-level index]]). data 와 inode 가 나란히 있으니 head 가 움직일 일이 없다.
+
+== 이어서 쓴다고 다 빠르지는 않다 (p.5) ==
+{def}p.5: "Writing single blocks sequentially does not guarantee efficient writes. Example: Write a block D[j,0] to address A0 at time T. Write a block D[j,1] to A1 at time T + δ."{/def}
+
+[[img:L23-05.png|p.5 — 블록 하나를 쓰고 δ 뒤에 다음 블록을 쓰려 하면, 그 사이 원판이 돌아가 버려 거의 한 바퀴(T_rotate − δ)를 기다린다|large]]
+
+주소만 이어진다고 순차 쓰기의 성능이 나오는 것은 아니다. 파일 j 의 0 번 블록 D[j,0] 을 시각 T 에 A0 에 쓰고, 조금 뒤 T + δ 에 다음 블록 D[j,1] 을 A1 에 쓰라는 요청이 왔다고 하자. 위 그림의 원판을 왼쪽부터 보면 된다.
+* 첫째 원판: D[j,0] 이 head 밑을 지나며 쓰인다.
+* 둘째 원판: δ 가 지나는 동안 원판이 돌아서, D[j,0] 바로 뒤 칸(A1)은 이미 head 를 지나갔다.
+* 셋째 원판: A1 이 다시 head 밑으로 오려면 거의 한 바퀴를 더 돌아야 한다. 기다리는 시간은 $T_{rotate} - \delta$ 다.
+* 넷째 원판: 그제야 D[j,1] 을 쓴다.
+
+블록마다 이렇게 기다리면 디스크 주소는 이어져 있어도 사실상 매번 rotational latency 를 내는 셈이다.[* [[디스크 접근 시간|18강 p.28]] 의 "First bit in a sector is the most expensive, the rest are free" 와 같은 이야기다. 한 번 위치를 잡았으면 쭉 이어 써야 나머지가 공짜가 된다.] 디스크에 쓰라는 요청이 띄엄띄엄 오는 한 이 문제는 사라지지 않는다.
+
+{mini}
+# p.5 에서 D[j,1] 을 쓰기까지 기다리는 시간을 식으로 쓰라. ($T_{rotate}$ = 한 바퀴 시간)
+# 디스크 주소 A0, A1 이 이웃인데도 느린 이유를 한 문장으로.
+{/mini}
+{answer}
+# 약 $T_{rotate} - \delta$. δ 동안 A1 이 head 를 지나가 버려서 한 바퀴를 거의 다 돌아야 한다.
+# 두 쓰기 사이에 시간 간격(δ)이 있어 원판이 그만큼 돌아가 버리기 때문이다. 주소가 이웃이어도 '''한 번의 요청으로 이어서''' 써야 순차 쓰기 성능이 나온다.
+{/answer}
+
+== write buffer 와 segment (p.6) ==
+{def}p.6: "Write buffering for effectiveness. Keeps track of updates in a '''write buffer'''. Writes them to disk all at once, when it has sufficient number of updates. Data evicted from a write buffer form a '''segment'''."{/def}
+
+교수님은 다른 이유도 하나 들었다. data 블록을 고칠 때마다 inode 도 새로 써야 하니, 블록을 하나씩 쓰면 inode 쓰기가 블록 수만큼 늘어난다. 파일 j 의 블록 넷을 모아서 쓰면 I[j] 는 한 번만 쓰면 된다.[* 녹음 43:31~45:18. p.3~4 를 설명하면서는 data 와 inode 가 같은 track 에 붙어 있으니 '''읽기''' 성능도 좋다고 했다.]
+
+해법은 쓰기를 메모리에 모았다가 한꺼번에 내보내는 것이다. 갱신이 생기면 바로 디스크로 보내지 않고 '''write buffer''' 에 쌓는다. 충분히 모이면 한 번의 큰 쓰기로 디스크에 보낸다. 이 덩어리를 '''segment''' 라고 한다. 위치를 한 번 잡고 나면 segment 전체가 head 밑을 쭉 지나가며 쓰이니, positioning 비용을 segment 하나에 한 번만 낸다.
+
+[[img:L23-06.png|p.6 — 한 segment 에 파일 j 의 블록 넷과 I[j], 파일 k 의 블록 하나와 I[k] 가 함께 들어 있다. 위쪽 화살표는 inode 의 포인터|large]]
+
+위 그림을 왼쪽부터 읽어 보자.
+* A0~A3: 파일 j 의 블록 넷, D[j,0]~D[j,3].
+* 그다음 칸: 파일 j 의 inode I[j]. 안에 `blk[0]:A0` ~ `blk[3]:A3` 이 적혀 있고, 위쪽 화살표 넷이 A0~A3 으로 간다.[* 그림에 이 칸의 주소는 안 적혀 있다. A3 다음이고 파일 k 의 블록이 A5 이니 A4 다.]
+* A5: 파일 k 의 블록 D[k,0].
+* 마지막 칸: I[k]. `blk[0]:A5` 로 D[k,0] 을 가리킨다.
+
+두 파일의 갱신이 섞여서 한 segment 에 들어갔다. LFS 는 파일별로 따로 쓰지 않는다. 그때까지 생긴 갱신을 순서대로 모아 한 번에 쓴다.[* [[caching과 buffering|20강]] 의 write buffering 과 같은 생각이다. 20강에서는 page cache 가 쓰기를 모아 I/O 횟수를 줄이고 순서를 정했다. LFS 는 거기서 더 나아가 모은 것을 '''디스크의 한 곳에 연속으로''' 쓴다. 21강 [[preallocation과 delayed allocation|delayed allocation]] 도 flush 때 블록을 정해 연속으로 놓는다는 점에서 닮았다.]
+
+[[anim:lfs_segment_append|버퍼에 블록 일곱 개가 쌓이는 동안 디스크는 그대로라는 것, 그리고 한 번에 내려간 뒤 inode 포인터가 무엇을 가리키는지 보라]]
+
+{analogy}
+택배 기사가 물건 하나 받을 때마다 트럭을 몰고 나가면 길에서 시간을 다 쓴다. 창고(write buffer)에 모았다가 트럭(segment)을 채워 한 번에 나가면 운전 시간은 한 번이다.
+{/analogy}
+
+{mini}
+# p.6 그림에서 I[j] 의 주소와 I[k] 의 주소는? 그림에 직접 적힌 주소가 아니므로 이유도.
+# write buffer 에서 디스크로 한 번에 내보내는 덩어리의 이름은?
+# segment 안에 서로 다른 파일의 블록이 섞여 있어도 되나?
+{/mini}
+{answer}
+# I[j] = '''A4'''(A3 다음, D[k,0] = A5 앞), I[k] = '''A6'''(A5 다음). 그림에는 A0, A1, A2, A3, A5 만 적혀 있다.
+# '''segment'''.
+# '''된다.''' p.6 처럼 파일 j 와 파일 k 의 갱신이 한 segment 에 같이 들어간다. LFS 는 생긴 순서대로 모은다.
+{/answer}
+
+교수님은 p.6 그림을 두고 "이 구조에서 우리가 조절할 수 있는 '''tuning knob''' 은 무엇인가?" 라고 물었다. 답은 '''write buffer 의 크기''', 즉 segment 에 몇 블록을 담느냐다.[* 녹음 45:18~46:41.] 얼마로 잡아야 하는지가 다음 문서다. → [[segment 크기 계산]]
+
+== 시험 직전 체크 ==
+# LFS 는 data 를 A0 에, 그 inode 를 바로 다음 A1 에 쓴다.
+# 블록 하나씩 따로 쓰면 사이마다 $T_{rotate} - \delta$ 를 기다린다.
+# write buffer 에 모았다가 한 번에 → 그 덩어리가 segment. inode 도 한 번만 쓴다.
+# 수업 질문: tuning knob = write buffer(segment) 크기.
+# p.6: A0~A3 = D[j,0..3], A4 = I[j], A5 = D[k,0], A6 = I[k].
+
+== 관련 문서 ==
+* [[Log-structured File System]] (23강 허브) · [[segment 크기 계산]] (다음)
+* [[디스크 접근 시간]] (rotational latency) · [[caching과 buffering]] (20강 write buffering) · [[multi-level index]] (blk 포인터)

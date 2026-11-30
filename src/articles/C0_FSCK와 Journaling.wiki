@@ -2,7 +2,7 @@ key: FSCK와 Journaling
 title: FSCK와 Journaling (22강)
 category: 22강 FSCK and Journaling, 핵심
 ---
-{info}22강 슬라이드 `22-FSCK-and_Journaling.pdf`(37쪽) 기준이다. 11/25(수) 수업은 21강을 끝낸 뒤 58분부터 22강에 들어가 p.12(Crash Consistency 단원 Summary)까지 했다. p.13 fsck 부터는 다음 수업이다. 녹음 내용은 아래 "실제 수업 기록" 절에 있다. 교재는 [[OSTEP]] 42장 "Crash Consistency: FSCK and Journaling" 이다.{/info}
+{info}22강 슬라이드 `22-FSCK-and_Journaling.pdf`(37쪽) 기준이다. 11/25(수) 수업은 21강을 끝낸 뒤 58분부터 22강에 들어가 p.12(Crash Consistency 단원 Summary)까지 했다. 나머지 p.13~37 은 11/30(월) 수업 앞 38분에 끝냈다. 두 수업의 녹음 내용은 아래 "실제 수업 기록" 절에 있다. 교재는 [[OSTEP]] 42장 "Crash Consistency: FSCK and Journaling" 이다.{/info}
 
 [[파일 시스템 구현|20강]] 에서 파일 하나에 블록을 덧붙이면 디스크에 쓰는 블록이 여러 개라는 것을 셌다. data bitmap, data block, inode 가 따로따로 디스크에 간다. 그 사이에 전원이 나가면 어떻게 될까? 22강은 이 질문 하나로 37쪽을 끌고 간다. 파일 시스템이 쓰는 해법은 두 가지다.
 * '''fsck''': crash 가 난 뒤에 디스크 전체를 훑어서 앞뒤가 안 맞는 곳을 고친다. 옛날 방식이다.
@@ -75,7 +75,7 @@ category: 22강 FSCK and Journaling, 핵심
 {/answer}
 
 == 실제 수업 기록 (11/25 수, 녹음 기준, p.1~12) ==
-{info}녹음 `운체 261125_163331.m4a`(71분) 가운데 58:15~71:30 이 22강이다. 앞 58분은 21강이고 [[Fast File System]] 에 정리했다. 교수님은 시작하며 "today we will not discuss about the whole concept … we will discuss about the reliability first" 라고 했고, p.12 Summary 에서 끝냈다. '''p.13 fsck 부터 p.37 까지는 다음 수업 녹음을 기다린다.'''{/info}
+{info}녹음 `운체 261125_163331.m4a`(71분) 가운데 58:15~71:30 이 22강이다. 앞 58분은 21강이고 [[Fast File System]] 에 정리했다. 교수님은 시작하며 "today we will not discuss about the whole concept … we will discuss about the reliability first" 라고 했고, p.12 Summary 에서 끝냈다. p.13 fsck 부터 p.37 까지는 아래 11/30 기록에 있다.{/info}
 
 {|
 ! 시각 || 슬라이드 || 교수님이 한 것
@@ -105,6 +105,56 @@ category: 22강 FSCK and Journaling, 핵심
 === 공지 ===
 22강 구간(58:15~71:30)에 시험·퀴즈·과제 공지는 없다. p.6 의 "I[v1]", p.10 의 "B1" 같은 슬라이드 오타도 따로 언급하지 않았다. 교수님은 말로 "inode update", "old version of the bitmap" 이라고 읽었다.
 
+== 실제 수업 기록 (11/30 월, 녹음 기준, p.13~37) ==
+{info}녹음 `운체 261130_163453`(72분) 가운데 00:00~38:15 가 22강 나머지다. 38:15 부터는 23강이고 [[Log-structured File System]] 에 정리했다. 수업 끝(71:07)에 '''12/2(수) 퀴즈''' 공지가 있었다.{/info}
+
+{|
+! 시각 || 슬라이드 || 교수님이 한 것
+|-
+| 00:00~02:32 || p.8~12 복습 || inode·bitmap·data 를 따로 갱신해서 생기는 문제. 블록들이 서로 다른 track·sector 에 있어 한 번에 못 쓴다. 오늘은 checking 과 logging
+|-
+| 02:32~04:11 || p.13~14 || fsck 는 superblock·free blocks·inode state·inode links 를 본다. '''mount 전에''' 돌아야 한다. mount 뒤에 새 갱신이 섞이면 불일치와 정상 갱신을 구분할 수 없다 → [[fsck]]
+|-
+| 04:11~06:30 || p.14~15 || fsck 가 못 고치는 것은 '''다른 사본이 없는 정보'''. bitmap 과 inode 는 같은 정보를 다른 모양으로 담아 서로 고칠 수 있지만 data block 은 사본이 없다 → 2a 의 garbage 는 못 고친다. 목표는 metadata 의 internal consistency
+|-
+| 06:30~09:06 || p.16 || inode type 검사, 고치기 어려우면 지운다. free blocks: "'''we should believe the inode instead of the data bitmap'''". bitmap 은 쓰인다는 것만 알고 어느 inode 것인지 모른다
+|-
+| 09:06~10:47 || p.17 || 디렉터리: "." 과 ".." 이 첫 엔트리인지, 엔트리가 가리키는 inode 가 할당됐는지(아니면 엔트리 삭제)
+|-
+| 10:47~11:45 || p.18 || '''질문 ①: 이 방법은 효율적인가?''' 학생 "전체를 다 봐야 한다, 10 TB 면 10 TB" → 정답. mount 전이라 부팅이 길어진다
+|-
+| 11:45~14:05 || p.19 || '''질문 ②: 해결책은?''' → 의심스러운(suspicious) 데이터만 알면 검사를 줄일 수 있다. 그걸 표시하는 것이 journaling → [[data journaling]]
+|-
+| 14:05~15:43 || p.20~21 || ext2(journal 없음) → ext3 에 journal. 지금은 ext4
+|-
+| 15:43~17:38 || p.22~23 || TxB·TxE 표시가 "'''very important'''". 없으면 어느 블록까지 쓰였는지 모른다. transaction 개념은 메모리 자료구조에도 쓰인다
+|-
+| 17:38~21:22 || p.23~24 || TxB 에 TID. 블록 전체를 쓰는 physical logging. '''질문 ③: 그럼 logical logging 은?''' → 명령만 기록해 replay. '''게임 리플레이 비유''': 동영상 녹화 = physical, 입력만 기록 = logical
+|-
+| 21:22~24:20 || p.24~25 || TxE 에 같은 TID. 저널 → main structure 반영(checkpoint). 이 구간에서 "checkpointing" 을 느슨하게 썼다(아래 주의)
+|-
+| 24:20~27:43 || p.26~27 || 하나씩 기다리면 느리고, 다섯을 한 번에 보내면 TxE 가 Db 보다 먼저 써질 수 있다. 해결은 '''TxE 를 따로'''. 이 순서가 "quite important" → [[journal commit과 recovery]]
+|-
+| 27:43~30:11 || p.28~30 || TxE 전 crash → 버림. commit 뒤 checkpoint 전 crash → committed transaction replay
+|-
+| 30:11~34:31 || p.31~33 || '''질문 ④: 저널 크기를 제한하려면 어떤 자료구조?''' 학생 "deque" → 아니다. "'''circular queue'''" → 정답. journal superblock 에 oldest·newest → [[circular log]]
+|-
+| 34:31~38:15 || p.34~35 || free 단계. data 자체는 consistency 문제가 아니라서 보통 '''ordered(기본)'''. writeback 은 더 빠르지만 틀린 data 가능성이 크고, 응용이 data consistency 를 따로 챙길 때 쓴다 → [[ext3 journaling mode]]
+|}
+
+{warn}
+'''checkpoint 라는 말에 주의.''' 23:06 무렵 교수님은 "transaction 이 안전하고 main structure 에 쓸 준비가 됐다고 표시하는 것" 을 checkpointing 이라고 불렀다("we should mark the transaction and this procedure is called checkpointing"). 28:08 쯤에는 다시 main structure 에 다 쓴 것을 checkpoint 로 말했다. 시험 답은 '''슬라이드 정의'''를 쓴다. '''Journal commit = TxE 를 쓰는 것''', '''Checkpoint = 블록들을 최종 위치(제자리)에 쓰는 것'''(p.24, p.34).
+{/warn}
+
+=== 교수님이 짚은 것 (11/30) ===
+* fsck 는 '''mount 전에''' 돈다. 불일치는 '''inode 를 믿고''' 고친다. 근본 문제는 전체를 다 봐야 해서 느리다는 것.
+* TxB·TxE 표시는 "very important", TxE 를 나머지가 끝난 뒤 따로 쓰는 순서는 "quite important".
+* 슬라이드에 없는 것 둘: physical vs logical logging(게임 리플레이 비유), writeback 을 고르는 경우(응용이 data consistency 를 따로 챙길 때).
+* 기본 모드는 ordered.
+
+=== 공지 (11/30) ===
+* '''12/2(수) 퀴즈'''(71:07~71:53, 23강 쪽 녹음 끝). 22강 구간에는 공지가 없다.
+
 == 슬라이드 메모 ==
 {warn}
 * p.6 그림: 갱신한 뒤인데 inode 칸에 여전히 "I[v1]" 이라고 적혀 있다. 본문 글머리(The Inode is updated (I[v2]))가 맞다. 그림의 inode 상자는 size 2, pointer 5 로 이미 새 판이다.[* OSTEP 42장 그림도 갱신 뒤를 I[v2] 로 적는다.]
@@ -120,7 +170,23 @@ category: 22강 FSCK and Journaling, 핵심
 '''여섯 경우 판정(p.8~11).''' 교수님이 하나씩 읽으며 1b 는 "quite important", 1c 는 "용량을 점점 잃는다", 2a 는 "usually okay" 라고 무게를 매겼다. 세 쓰기 중 무엇이 닿았는지 주고 결과를 고르는 문제로 나오기 좋다. → [[crash 시나리오]]
 {/exam}
 
-{info}p.13 이후(fsck, journaling)는 아직 수업 전이라 교수 강조를 모른다. 중간고사 형식(객관식 + full term + 규칙 주고 손으로 돌리기)에 맞춰 보면 이렇다.
+{exam}
+'''fsck 의 순서와 판정''' (11/30). mount 전에 돈다(뒤면 불일치와 정상 갱신을 구분 못 함). bitmap 과 inode 가 다르면 inode 를 믿는다(bitmap 은 주인을 모른다). data block 은 사본이 없어 2a 의 garbage 는 못 고친다. 문제는 전체 검사라 느리다. → [[fsck]]
+{/exam}
+
+{exam}
+'''TxB·TxE 와 commit 순서''' (11/30). TxB·TxE 표시가 "very important", TxE 를 따로 나중에 쓰는 순서가 "quite important". 한 번에 보내면 TxE 가 Db 보다 먼저 써질 수 있다. → [[journal commit과 recovery]]
+{/exam}
+
+{exam}
+'''physical vs logical logging''' (11/30 수업 질문, 슬라이드에 없음). physical = 블록 전체를 기록(게임 동영상 녹화), logical = 명령만 기록해 replay(입력만 기록). → [[data journaling]]
+{/exam}
+
+{exam}
+'''유한한 저널 = circular queue''' (11/30 수업 질문, "deque" 는 오답). '''기본 모드 = ordered''', writeback 은 응용이 data consistency 를 따로 챙길 때. → [[circular log]], [[ext3 journaling mode]]
+{/exam}
+
+{info}이 밖에 중간고사 형식(객관식 + full term + 규칙 주고 손으로 돌리기)에 맞춰 보면 이렇다.
 * 손으로 돌리기: 세 블록 중 어떤 것이 쓰였을 때 결과 판정([[crash 시나리오]]), crash 지점별 recovery 결과([[journal commit과 recovery]]), 4 단계 순서 배열.
 * 용어: crash consistency, fsck, write-ahead logging, TxB / TxE, TID, physical logging, checkpoint, circular log, journal superblock, Ordered / Writeback / Journal mode.
 * 객관식: fsck 가 못 고치는 경우(Case 2a), fsck 가 bitmap 과 inode 가 다를 때 믿는 쪽(inode), TxE 를 따로 쓰는 이유.

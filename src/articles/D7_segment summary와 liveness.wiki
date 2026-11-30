@@ -1,0 +1,84 @@
+key: segment summary와 liveness
+title: segment summary와 liveness: 이 블록은 아직 쓰이나
+category: 23강 Log-structured File Systems
+---
+{info}23강 슬라이드 p.18~19 와 11/30 수업 녹음(62:57~67:09)으로 썼다.{/info}
+
+[[LFS garbage collection]] 의 cleaner 는 segment 를 읽어서 살아 있는(live) 블록만 새 segment 로 옮긴다. 그러려면 segment 안의 블록 하나하나가 live 인지 dead 인지 알아야 한다. 이 문서는 그 판정법을 본다. 손으로 돌리기 문제로 내기 좋은 부분이다. ⭐⭐⭐
+
+== data 블록은 자기 주인을 모른다 ==
+[[LFS garbage collection|p.16]] 에서 본 것처럼 같은 A0 이라도 덧붙인 뒤엔 live, 덮어쓴 뒤엔 dead 다. 그걸 가리려면 "A0 을 가리켜야 할 inode" 의 최신 판을 보면 된다. 문제는 A0 의 data 블록 안에 '''자기가 어느 inode 의 몇 번째 블록인지''' 가 적혀 있지 않다는 것이다. inode → data 방향의 포인터만 있고, 거꾸로 가는 정보는 없다.
+
+교수님은 이 점을 짚었다. segment summary 가 없다면 최신 imap 으로 '''모든 inode''' 를 읽어 그들이 가리키는 data 블록에 live 표시를 하고, 표시가 없는 블록을 지워야 한다. 파일 시스템 전체를 훑는 일이다.[* 녹음 66:23~67:09. 22강 [[fsck]] 가 느렸던 것과 같은 이유다.]
+
+== segment summary block (p.18) ==
+{def}p.18: "'''Segment summary block (SS)''': Located in the head of each segment. Inode number and offset for each data block are recorded."{/def}
+
+[[img:L23-18.png|p.18 — segment 맨 앞 SS 칸에 "A0: (k,0)" 이 적혀 있다. A0 의 블록은 inode k 의 0 번째 블록이라는 뜻|large]]
+
+해법은 segment 맨 앞에 '''segment summary block(SS)''' 을 두는 것이다. SS 에는 그 segment 의 data 블록마다 (inode 번호, offset) 이 적힌다. 위 그림의 `A0: (k,0)` 은 "A0 의 블록은 inode k 의 0 번째 블록이다" 라는 뜻이다. 그림 아래 문장 "block A0 contains 0-th block for the inode # k" 가 이것을 말로 쓴 것이다.
+
+inode 의 포인터가 inode → data 방향이라면, SS 는 data → inode 방향이다. 교수님은 이것을 '''inverse mapping''' 이라고 불렀다.[* 녹음 65:32~65:48. "inside the data block, we don't know which inodes store this data block. So we need a segment summary to find some inverse mapping."]
+
+{exam}
+'''SS = inverse mapping (data 블록 → inode)''' (11/30 수업). data 블록 안에는 주인 inode 정보가 없다. SS 가 (inode #, offset) 을 적어 주어서 segment 하나만 보고 GC 를 할 수 있다. SS 가 없으면 최신 imap 으로 모든 inode 를 읽어야 한다.
+{/exam}
+
+== live 인지 가리는 4 단계 (p.19) ==
+{def}p.19: "The block is live if the latest inode indicates the block. Example: for a block D located at address A0, we check its liveness. 1. Look in the segment summary block and find an inode number N and a block number T (e.g., N = k and T = 0 in the previous example) 2. Look in the imap (cached in the memory) to find where N lives and read its inode from disk 3. Look in the inode to see where the inode thinks the T-th block of this file is on disk 4. If it points exactly to disk address A0, LFS conclude that the block D is live; otherwise, it is dead"{/def}
+
+판정 기준은 한 줄이다. '''최신 inode 가 그 주소를 가리키면 live''' 다. 주소 A 의 블록을 검사하는 순서는 이렇다.
+
+<pre class="c">
+(N, T) = SS[A];            // 1. SS 에서 inode 번호 N, 블록 번호 T
+addr   = imap[N];          // 2. 메모리의 imap 에서 N 의 최신 inode 주소
+p      = read(addr)->blk[T]; // 3. 그 inode 를 읽어 T 번째 포인터
+live   = (p == A);         // 4. 같으면 live, 다르면 dead
+</pre>
+
+1 번은 SS 를 보는 일이고, cleaner 는 어차피 segment 를 통째로 읽으니 SS 도 같이 읽힌다. 2 번의 imap 은 메모리에 있어서 디스크 I/O 가 없다. 3 번에서 inode 하나를 디스크에서 읽는다.[* 슬라이드 원문은 "cached in the memory memory" 로 memory 가 두 번 들어가 있다. 위 def 에서는 하나로 고쳤다.]
+
+=== 손으로 돌려 보기 ===
+슬라이드 p.18 의 예를 넣으면:
+# SS[A0] = (k, 0). N = k, T = 0.
+# imap[k] = A1.
+# A1 의 I[k] 를 읽으면 blk[0] = A0.
+# A0 == A0 이니 '''live'''.
+
+p.16 의 두 경우에 적용해 보자. 둘 다 그 뒤 새 I[k] 는 A5, imap[k] = A5 라고 하자.
+* 덧붙인 뒤 A0 검사: SS → (k, 0), imap[k] = A5, 새 I[k] 의 blk[0] = A0. 같으니 '''live'''.
+* 덮어쓴 뒤 A0 검사: SS → (k, 0), imap[k] = A5, 새 I[k] 의 blk[0] = A4. A0 이 아니니 '''dead'''.
+
+아래 시뮬레이터에서 네 예제를 골라 한 단계씩 볼 수 있다. p.6 예제는 파일 두 개가 섞인 segment 에서 D[j,2] 를 검사한다.
+
+[[sim:lfs_liveness]]
+
+SS 덕분에 이 일을 '''segment 하나씩''' 할 수 있다. segment 의 SS 만 보면 그 안 블록들의 주인을 다 알기 때문이다. 교수님은 이것이 GC 의 단위가 segment 인 이유라고 설명했다.[* 녹음 67:01~67:09. "we can do this sequence segment by segment, rather than file system by file system."]
+
+{analogy}
+분실물 보관함을 정리한다고 하자. 우산마다 "3층 김 과장 것" 이라는 꼬리표(SS)가 달려 있다. 김 과장에게 지금 쓰는 우산이 무엇인지 물어서(최신 inode), 그게 이 우산이면 보관하고 아니면 버린다. 꼬리표가 없으면 전 직원에게 하나하나 물어봐야 한다.
+{/analogy}
+
+{mini}
+# SS 는 segment 의 어디에 있고, data 블록마다 무엇을 적나?
+# segment 안 A3 의 SS 항목이 (j, 3) 이고, 메모리의 imap[j] = A9, A9 의 I[j] 는 blk[3] = A12 다. A3 은 live 인가 dead 인가?
+# 같은 상황에서 I[j] 의 blk[3] 이 A3 이면?
+# 4 단계 중 디스크를 읽는 단계는 어느 것인가? (SS 는 segment 와 함께 읽었다고 가정)
+{/mini}
+{answer}
+# segment '''맨 앞(head)'''. data 블록마다 '''(inode 번호, offset)'''.
+# '''dead'''. 최신 inode 의 3 번 블록은 A12 이고, A3 이 아니다.
+# '''live'''. 최신 inode 가 정확히 A3 을 가리킨다.
+# '''3 단계'''(inode 읽기). imap 은 메모리에 있다.
+{/answer}
+
+== 시험 직전 체크 ==
+# data 블록에는 주인 inode 정보가 없다 → SS 가 inverse mapping.
+# SS: segment 머리, data 블록마다 (inode #, offset).
+# 판정: SS[A] = (N, T) → imap[N] → inode 의 blk[T] → A 와 같으면 live.
+# 덧붙인 뒤 옛 블록은 live, 덮어쓴 뒤 옛 블록은 dead.
+# SS 가 있어 segment 단위로 GC 할 수 있다.
+
+== 관련 문서 ==
+* [[Log-structured File System]] (23강 허브) · [[LFS garbage collection]] (앞) · [[LFS crash recovery]] (다음)
+* [[inode map]] · [[multi-level index]] (inode 포인터) · [[fsck]] (22강, 전체를 훑는 방식)

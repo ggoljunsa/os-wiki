@@ -1,0 +1,51 @@
+key: checkpoint region
+title: checkpoint region (CR): LFS 에 남은 단 하나의 고정 위치
+category: 23강 Log-structured File Systems
+---
+23강 p.12 를 다룬다. [[inode map]] 의 2안대로 imap 조각을 log 에 같이 쓰면, 이번엔 imap 조각이 디스크 여기저기에 흩어진다. 그럼 파일을 찾을 때 어디서부터 시작해야 할까? ⭐⭐
+
+== 어딘가는 고정돼 있어야 한다 (p.12) ==
+{def}p.12: "How to find the inode map, spread across the disk? The LFS File system have '''fixed location''' on disk to begin a file lookup. '''Checkpoint region''' contains pointers to the latest of the inode map. Only updated periodically (e.g., every 30 seconds). Performance is not ill-affected."{/def}
+
+모든 것이 떠돌아다니면 출발점이 없다. 그래서 LFS 도 딱 한 곳은 디스크의 정해진 자리에 둔다. 이것이 '''checkpoint region(CR)''' 이다. CR 에는 '''최신 imap 조각들의 주소'''가 적혀 있다. 파일을 찾을 때는 언제나 CR 부터 읽는다.
+
+[[img:L23-12.png|p.12 — 왼쪽 고정 위치의 CR 이 "imap[k…k+N]: A2" 를 적고, 빨간 화살표가 A2 의 imap 조각으로 간다|large]]
+
+위 그림을 화살표 순서로 읽어 보자.
+* 맨 왼쪽 회색 칸이 CR 이다. 내용은 `imap[k…k+N]: A2` 다. inode 번호 k 부터 k+N 까지를 담은 imap 조각이 A2 에 있다는 뜻이다.
+* 빨간 화살표가 A2 의 imap 조각으로 간다. 그 안의 `map[k]:A1` 이 I[k] 를 가리킨다.
+* I[k] 의 `blk[0]:A0` 이 D 를 가리킨다.
+
+CR 하나가 imap 조각 여러 개를 가리킨다는 점이 [[inode map]] 과 다르다. imap 은 inode 번호마다 한 칸이고, CR 은 imap 조각마다 한 칸이다.[* 그래서 CR 은 작다. imap 전체가 아니라 imap 조각들의 주소 목록만 담기 때문이다.]
+
+== 왜 30초마다만 쓰나 ==
+CR 은 고정 위치에 있다. 그러니 CR 을 고칠 때는 head 가 log 끝에서 CR 까지 가야 한다. [[inode map]] 의 1안에서 imap 을 고정 위치에 두면 느렸던 것과 똑같은 문제다.
+
+LFS 는 CR 을 '''가끔만''' 고쳐서 이 문제를 피한다. 교수님 설명으로는 실제로 자주 바뀌는 main structure 는 imap 이고, CR 은 그 imap 을 찾는 입구일 뿐이라 자주 고칠 필요가 없다.[* 녹음 53:25~55:30. imap 조각이 log 에 여러 판 남으니 "그중 최신을 가리키는 것" 이 CR 이라고 설명했다.] 슬라이드의 예는 30초마다다. 30초 동안 쌓인 수많은 segment 쓰기에 비하면 CR 쓰기 한 번은 무시할 만하다. 슬라이드가 "Performance is not ill-affected" 라고 한 이유다.
+
+대가도 있다. CR 은 최대 30초 전의 상태를 가리킨다. 그 사이에 쓴 segment 의 imap 조각은 CR 에 아직 안 올라가 있다. 평소에는 상관없다. 최신 imap 은 메모리에 있기 때문이다([[LFS 읽기 경로]]). 문제는 crash 가 났을 때다. 메모리가 날아가면 CR 이 아는 30초 전 상태밖에 없다. 그 뒤를 어떻게 살리는지가 [[LFS crash recovery]] 의 roll forward 다.
+
+{analogy}
+도서관 안내 데스크(CR)는 자리가 안 바뀐다. 책장 배치표(imap 조각)는 서가가 바뀔 때마다 새로 만들어 근처에 붙이고, 안내 데스크의 "배치표 위치 목록" 은 하루 한 번만 고친다. 처음 온 사람은 언제나 안내 데스크부터 간다.
+{/analogy}
+
+{mini}
+# LFS 에서 위치가 고정된 자료구조는 무엇인가? 그 안에 무엇이 적혀 있나?
+# p.12 그림에서 CR 의 내용 `imap[k…k+N]: A2` 를 말로 풀어 쓰라.
+# CR 을 30초마다만 고치는 이유와, 그 때문에 생기는 문제를 하나씩.
+{/mini}
+{answer}
+# '''checkpoint region(CR)'''. '''최신 imap 조각들의 주소'''가 적혀 있다.
+# inode 번호 k ~ k+N 의 위치를 담은 imap 조각이 '''A2''' 에 있다.
+# 이유: CR 은 고정 위치라 고칠 때마다 head 가 멀리 가야 하니, 자주 쓰면 순차 쓰기의 이점이 사라진다. 문제: crash 가 나면 CR 은 최대 30초 전 상태만 가리켜서, 그 뒤에 쓴 내용을 따로 살려야 한다(roll forward).
+{/answer}
+
+== 시험 직전 체크 ==
+# CR = LFS 의 고정 위치. 파일 찾기는 CR 에서 시작.
+# CR → 최신 imap 조각들의 주소. imap 조각 → inode 주소. inode → data 주소.
+# CR 은 주기적으로(예: 30초)만 고친다. 그래서 성능 손해가 거의 없다.
+# 대가: crash 뒤 CR 은 오래된 상태일 수 있다 → roll forward.
+
+== 관련 문서 ==
+* [[Log-structured File System]] (23강 허브) · [[inode map]] (앞) · [[LFS 읽기 경로]] (다음)
+* [[LFS crash recovery]] (CR 두 개, roll forward) · [[vsfs 디스크 배치]] (20강, superblock 도 고정 위치)

@@ -2,6 +2,8 @@ key: circular log
 title: circular log: 저널은 유한하다
 category: 22강 FSCK and Journaling
 ---
+{info}22강 슬라이드 기준으로 쓰고, 11/30 수업 녹음(30:11~34:31)의 설명을 더했다.{/info}
+
 22강 p.31~34 를 다룬다. [[journal commit과 recovery]] 까지의 순서대로라면 transaction 이 생길 때마다 저널 뒤에 계속 붙는다. 그런데 저널은 파티션 안의 작은 공간이다([[data journaling|p.21]]). 언젠가는 가득 찬다.
 
 == 저널이 가득 차면 (p.31) ==
@@ -15,6 +17,8 @@ category: 22강 FSCK and Journaling
 
 == 다 쓴 칸을 다시 쓴다 (p.32) ==
 {def}p.32: "To address these problems, journaling file systems treat the log as a '''circular''' data structure, re-using it over and over. This is why the journal is referred to as a '''circular log'''. To do so, the file system must take action some time after a checkpoint. Specifically, once a transaction has been checkpointed, the file system should '''free''' the space."{/def}
+
+교수님은 이 대목에서 "저널 크기를 제한하려면 어떤 자료구조를 써야 하나?" 라고 물었다. 한 학생이 deque 라고 답했지만 아니었다. 저널은 한 방향으로만 쓰기 때문이다. 정답은 '''circular queue''' 였고, 교수님은 lock 단원에서 본 circular queue 를 떠올리라고 했다.[* 녹음 30:11~34:31. 23강 LFS 에서는 거꾸로 "LFS 도 circular queue 로 되나?" 를 물었다. 답은 [[LFS garbage collection]].]
 
 해법은 저널을 원형으로 쓰는 것이다. 끝까지 쓰면 처음으로 돌아와 다시 쓴다. 그래서 저널을 '''circular log''' 라고 부른다.[* 원형 큐(circular buffer)와 같은 구조다. 10강 [[bounded buffer]] 의 `fill_ptr` 와 `use_ptr` 가 `% MAX` 로 돌던 것을 떠올리면 된다.]
 

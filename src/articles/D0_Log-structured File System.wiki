@@ -1,0 +1,188 @@
+key: Log-structured File System
+title: Log-structured File System (23강)
+category: 23강 Log-structured File Systems, 핵심
+---
+{info}23강 슬라이드 `23-LFS.pdf`(25쪽)와 11/30(월) 수업 녹음으로 썼다. 11/30 수업은 앞 38분 동안 22강 p.13~37 을 끝내고 38:15 부터 23강 p.2~21 까지 갔다. '''crash recovery(p.21~23)는 12/2(수) 퀴즈 뒤로 미뤘다.''' 그래서 [[LFS crash recovery]] 는 아직 슬라이드 기준이다. 교재는 [[OSTEP]] 43장 "Log-structured File Systems" 다.{/info}
+
+[[FSCK와 Journaling|22강]] 은 제자리에 덮어쓰는 파일 시스템이 crash 를 어떻게 견디는지 봤다. 저널에 한 번, 제자리에 한 번, 같은 블록을 두 번 썼다. 23강은 발상을 뒤집는다. '''아예 제자리에 덮어쓰지 않으면 어떨까?''' 디스크 전체를 하나의 긴 log 로 보고, 무엇을 고치든 log 끝에 새로 이어 붙이는 것이다. 이게 '''Log-structured File System(LFS)''' 이다.[* 1991년 Berkeley 의 Mendel Rosenblum 과 John Ousterhout 가 Sprite 운영체제용으로 만들었다. 논문 제목은 "The Design and Implementation of a Log-Structured File System" 이다.]
+
+이렇게 하면 쓰기는 전부 순차 쓰기가 된다. 대신 새 문제가 줄줄이 생긴다. inode 가 매번 자리를 옮기니 어디 있는지 찾아야 하고, 옛 판이 디스크에 쌓이니 치워야 하고, crash 뒤에는 log 의 어디까지 믿을지 정해야 한다. 23강 25쪽은 이 세 문제를 차례로 푼다.
+
+== 슬라이드 ↔ 문서 ==
+{|
+! 슬라이드 || 내용 || 문서
+|-
+| p.2 || LFS 란, 장점 셋 || 이 문서
+|-
+| p.3~6 || 순차로 쓰기, 블록 하나씩은 rotational latency, write buffer 와 segment || [[segment와 write buffering]]
+|-
+| p.7~8 || 얼마나 모았다 쓰나: $D = \frac{F}{1-F} \times R_{peak} \times T_{position}$, 9 MB || [[segment 크기 계산]]
+|-
+| p.9~11 || inode 가 흩어진다 → inode map(imap), 어디에 둘까 || [[inode map]]
+|-
+| p.12 || imap 을 찾는 고정 위치: checkpoint region || [[checkpoint region]]
+|-
+| p.13~14 || 파일 읽기 순서, 디렉터리 || [[LFS 읽기 경로]]
+|-
+| p.15~17, p.20 || 옛 판(garbage), versioning 대신 GC, 언제 무엇을 치우나(hot/cold) || [[LFS garbage collection]]
+|-
+| p.18~19 || segment summary 와 liveness 판정 4 단계 || [[segment summary와 liveness]]
+|-
+| p.21~23 || CR 두 개와 timestamp, roll forward || [[LFS crash recovery]]
+|}
+
+== 왜 log 처럼 쓰나 (p.2) ==
+{def}p.2: "Log-structured file systems (LFS) treat a storage space as a '''huge log''', appending all files and directories sequentially. The state-of-the-art file systems are based on LFS, e.g., F2FS, NetApp's WAFL, Btrfs, ZFS, … Advantages of LFS: No consistent update problem; No double writes; Provide excellent write performance (disks are optimized for sequential I/O operations)."{/def}
+
+지금까지 본 파일 시스템([[파일 시스템 구현|vsfs]], [[Fast File System|FFS]])은 블록마다 자리가 정해져 있었다. inode 7 번은 언제나 inode table 의 같은 칸에 있고, 파일을 고치면 그 칸을 덮어쓴다. 그래서 파일 하나를 고치는 데도 inode table, bitmap, data 영역을 오가며 여기저기 써야 했다. [[디스크 접근 시간|18강]] 에서 본 대로 HDD 는 이런 random write 에서 seek 와 rotation 에 시간을 다 쓴다.
+
+LFS 는 모든 쓰기를 log 끝에 붙인다. data 블록도, inode 도, 디렉터리도 다 새 자리로 간다. 슬라이드가 꼽는 장점은 셋이다.
+* '''No consistent update problem''': 옛 판을 덮어쓰지 않는다. 새 판을 다 쓰기 전에 crash 가 나도 옛 판이 그대로 남아 있다.[* 그렇다고 crash 걱정이 완전히 사라지지는 않는다. 어디까지가 새 판인지 알려 주는 [[checkpoint region]] 을 쓰다가 죽을 수 있어서, p.21~23 이 따로 다룬다.]
+* '''No double writes''': [[data journaling]] 은 같은 블록을 저널에 한 번, 제자리에 한 번 썼다. LFS 는 log 자체가 최종 위치라서 한 번만 쓴다.
+* '''쓰기 성능''': 디스크는 순차 I/O 에 최적화돼 있다. 모든 쓰기를 순차로 바꾸면 디스크 대역폭을 거의 다 쓴다.
+
+교수님은 수업에서 하나를 더 보탰다. LFS 는 '''flash(SSD) 에 잘 맞는다'''. SSD 는 이미 쓴 블록에 다시 쓰려면 먼저 지워야(erase) 한다. LFS 는 언제나 새 블록에만 쓰니 이 제약과 잘 어울린다. 슬라이드의 F2FS 가 바로 flash 용으로 설계된 LFS 다.[* 녹음 40:48~41:08. SSD 는 아직 안 배웠다고 하며 짧게 넘어갔다.]
+
+이 강의의 출발점도 22강과 이어진다. journaling 에는 이미 저널이라는 log 가 있었다. 교수님의 질문은 "main structure 없이 '''log 만으로''' 파일 시스템을 표현하면 어떨까?" 였다.[* 녹음 38:15~40:19. journaling 은 저널에 쓰고 main structure 에 다시 써서 double write 가 생기지만, LFS 는 main structure 를 따로 고치지 않으니 한 번만 쓴다고 비교했다.]
+
+슬라이드가 든 F2FS, WAFL, Btrfs, ZFS 는 지금도 쓰이는 파일 시스템이다.[* F2FS 는 Samsung 이 flash 저장장치용으로 만든 리눅스 파일 시스템이다. WAFL 은 NetApp 스토리지 장비의 파일 시스템이고, ZFS 와 Btrfs 는 덮어쓰지 않고 새 자리에 쓰는 copy-on-write 방식이다. 15강의 [[copy-on-write]] 와 이름이 같은데, 고칠 때 복사본을 새로 만든다는 생각도 같다.] OSTEP 은 LFS 가 나온 배경으로 몇 가지를 든다. 메모리가 커져서 읽기는 대부분 cache 에서 끝나고, 디스크로 가는 것은 주로 쓰기다. 그리고 random I/O 와 순차 I/O 의 속도 차이가 갈수록 벌어졌다. 그러니 쓰기를 순차로 만드는 데 집중하자는 것이다.[* OSTEP 43장 첫머리에 이 동기가 네 가지로 정리돼 있다. 나머지 둘은 FFS 같은 기존 파일 시스템이 작은 파일 하나를 만들 때도 쓰기를 여러 번 흩어서 한다는 것, 그리고 RAID 에서 작은 쓰기가 특히 비싸다는 것([[RAID 4와 parity|18강 RAID 4]] 의 parity 갱신)이다.]
+
+{mini}
+# p.2 의 LFS 장점 셋을 쓰라.
+# "No double writes" 는 22강의 어떤 방식과 비교한 말인가? 그 방식은 같은 블록을 어디에 두 번 쓰나?
+# LFS 가 파일의 블록을 고칠 때, 옛 블록이 있던 자리에 쓰나?
+{/mini}
+{answer}
+# '''No consistent update problem''', '''No double writes''', '''excellent write performance'''(순차 I/O).
+# [[data journaling]]. 저널에 한 번, 최종 위치(제자리)에 한 번(checkpoint).
+# '''아니다.''' log 끝의 새 자리에 쓴다. 옛 블록은 그대로 남아 나중에 garbage 가 된다.
+{/answer}
+
+== 한 장으로 보는 23강 ==
+23강은 작은 예제 몇 개를 주소 A0, A1, … 로 따라간다. 흐름은 이렇다.
+# 쓰기를 '''write buffer''' 에 모았다가 '''segment''' 하나로 log 끝에 쓴다. 블록을 하나씩 쓰면 디스크가 한 바퀴씩 돌아야 해서 느리다. → [[segment와 write buffering]]
+# 얼마나 모아야 하나? peak 대역폭의 90% 를 내려면 9 MB 다. → [[segment 크기 계산]]
+# inode 도 log 끝으로 옮겨 다니니 inode 번호로 위치를 바로 셀 수 없다. 그래서 inode 번호 → 주소 표인 '''imap''' 을 두고, imap 도 조각으로 log 에 쓴다. → [[inode map]]
+# 그럼 imap 은 어디 있나? 디스크의 '''고정 위치''' 한 곳, '''checkpoint region(CR)''' 이 최신 imap 조각들을 가리킨다. → [[checkpoint region]]
+# 읽을 때는 CR → imap → inode → data 순서다. → [[LFS 읽기 경로]]
+# 옛 판은 '''garbage''' 가 된다. cleaner 가 segment 단위로 살아 있는 블록만 골라 옮긴다. 살았는지는 '''segment summary''' 로 판정한다. → [[LFS garbage collection]], [[segment summary와 liveness]]
+# crash 가 나면 CR 두 개 중 timestamp 짝이 맞는 것을 쓰고, 그 뒤에 쓴 segment 는 '''roll forward''' 로 따라가 살린다. → [[LFS crash recovery]]
+
+아래 시뮬레이터에서 p.6, p.12, p.14, p.16 예제를 골라 블록이 쌓이고 내려가는 과정을 한 칸씩 볼 수 있다.
+
+[[sim:lfs_write_trace]]
+
+{analogy}
+일기장을 생각해 보자. 보통 파일 시스템은 "3월 5일" 칸을 정해 두고 고칠 때마다 지우개로 지우고 다시 쓴다. LFS 는 지우개를 안 쓴다. 고칠 게 생기면 일기장 맨 뒤 빈 쪽에 "3월 5일 고침: …" 이라고 새로 쓴다. 쓰기는 빠르지만, 3월 5일 최신 내용이 어디 있는지 알려 주는 색인(imap)이 필요하고, 쪽이 다 차면 옛 기록을 정리(GC)해야 한다.
+{/analogy}
+
+{mini}
+# LFS 에서 파일을 읽을 때 디스크에서 처음 읽는 것은? 그 다음 셋을 순서대로.
+# inode 위치가 고정이 아니라서 생긴 자료구조의 이름과, 그 자료구조를 가리키는 고정 위치의 이름은?
+# 덮어쓰기와 덧붙이기 중, 옛 data 블록이 garbage 가 되는 쪽은? (p.16)
+{/mini}
+{answer}
+# '''checkpoint region''' → imap(전체를 메모리에) → 최신 inode → data 블록.
+# '''inode map(imap)''', '''checkpoint region(CR)'''.
+# '''덮어쓰기'''. 덮어쓰면 옛 data 와 옛 inode 가 둘 다 garbage 다. 덧붙이기는 옛 inode 만 garbage 이고 옛 data 블록은 새 inode 가 여전히 가리킨다.
+{/answer}
+
+== 실제 수업 기록 (11/30 월, 녹음 기준, p.2~21) ==
+{info}녹음 `운체 261130_163453`(72분) 가운데 38:15~71:07 이 23강이다. 앞 38분은 22강 p.13~37 이고 [[FSCK와 Journaling]] 에 정리했다. p.21 앞부분에서 시간이 다 돼 끝났고, '''p.21~23 crash recovery 는 12/2(수) 퀴즈 뒤에''' 한다. 그 부분의 녹음은 아직 없다.{/info}
+
+{|
+! 시각 || 슬라이드 || 교수님이 한 것
+|-
+| 38:15~41:41 || p.2 || 저널이라는 log 가 있는데, main structure 없이 log 만으로 FS 를 표현하면? F2FS(폰), Btrfs 등 최신 FS 가 LFS 기반. 장점 셋 + '''flash 에 잘 맞는다'''(SSD 는 쓰기 전에 지워야 하니 늘 새 블록에 쓰는 LFS 가 어울린다)
+|-
+| 41:41~43:31 || p.3~4 || D 를 A0, 새 inode 를 바로 다음에. 같은 track 이라 읽기 성능도 좋다 → [[segment와 write buffering]]
+|-
+| 43:31~45:18 || p.5~6 || data 를 고칠 때마다 inode 도 고치면 쓰기 traffic 이 늘어난다. write buffer 로 j 의 갱신을 모으면 inode 는 한 번만 쓴다. 내보낸 덩어리가 segment
+|-
+| 45:18~46:41 || p.6~7 || '''질문: 이 구조에서 조절할 수 있는 tuning knob 은?''' → write buffer 크기(segment 에 담는 블록 수)
+|-
+| 46:41~49:02 || p.7~8 || $T_{position}$ = seek + rotation. 식을 풀면 90% 에 9 MB → [[segment 크기 계산]]
+|-
+| 49:02~50:17 || p.8 || '''trade-off: segment 를 키우면 crash 때 잃을 데이터도 커진다(9 MB). reliability vs performance.''' page 단위 4 KB 로 하면 성능이 크게 떨어진다
+|-
+| 50:17~51:37 || p.9 || inode 가 흩어진다. data 는 새 inode 가 가리키니 inode 만 찾으면 된다 → [[inode map]]
+|-
+| 51:37~53:25 || p.10~11 || imap 을 고정 위치에 두면 arm 이동. inode 바로 뒤에 둔다. imap 조각이 segment 마다 하나라 크기 걱정이 없다
+|-
+| 53:25~55:30 || p.12 || imap 사본이 여럿 → 최신을 가리키는 CR. CR 도 고정 위치라 같은 문제지만 주기적으로만 고친다 → [[checkpoint region]]
+|-
+| 55:30~57:52 || p.13~14 || 읽기 4 단계. inode 를 얻은 뒤로는 고전 FS 와 같다. 디렉터리는 특별한 처리 없이 UNIX 와 같은 구조 → [[LFS 읽기 경로]]
+|-
+| 57:52~60:25 || p.15 || '''질문: journal 은 circular queue 를 쓰는데 LFS 도 되나? journal 에선 왜 되나?''' → journal 은 main structure 로 옮겨 갈 임시 데이터라 순서대로 버릴 수 있다. LFS 는 stale 데이터가 무작위 위치에 생긴다 → GC → [[LFS garbage collection]]
+|-
+| 60:25~62:57 || p.16~17 || 덮어쓰기·덧붙이기 garbage. versioning FS 는 리포트·코드 옛 버전 복원에 유용하지만 결국 오래된 것은 지워야 한다
+|-
+| 62:57~67:09 || p.18~19 || data 블록 안에는 주인 inode 정보가 없다. SS 가 '''inverse mapping'''. SS 가 없으면 모든 inode 를 읽어야 한다. 그래서 GC 단위가 segment → [[segment summary와 liveness]]
+|-
+| 67:17~69:53 || p.20 || GC 를 아무 때나 하면 I/O 가 몰릴 때 걸린다. 디스크가 차면 필수지만 그때만 하면 성능 타격. 실제로는 '''hybrid'''. hot/cold 분리
+|-
+| 69:53~71:07 || p.21 || segment 는 linked list 처럼, CR 이 head·tail 을 가리킨다. journaling 의 checkpointing 과는 다르다
+|-
+| 71:07~72:00 || - || 공지(아래)
+|}
+
+=== 교수님이 짚은 것 ===
+{exam}
+'''segment 크기는 reliability 와 performance 의 trade-off''' (49:02~50:17). segment 를 키우면 성능은 오르지만 crash 때 버퍼에 있던 만큼(예: 9 MB) 잃을 수 있다. 21강 [[preallocation과 delayed allocation|delayed allocation]] 에서도 같은 trade-off 를 말했다.
+{/exam}
+{exam}
+'''LFS 는 flash/SSD 에 잘 맞는다''' (40:48~41:08). SSD 는 쓰기 전에 블록을 지워야 해서, 늘 새 블록에 쓰는 LFS 가 어울린다. F2FS 가 그 예다.
+{/exam}
+{exam}
+'''journal 은 circular queue, LFS 는 GC''' (57:52~60:25). journal 은 main structure 로 반영되는 임시 데이터라 오래된 것부터 차례로 버린다. LFS 는 stale 블록이 사용자 접근에 따라 아무 데나 생긴다. → [[LFS garbage collection]]
+{/exam}
+{exam}
+'''segment summary = inverse mapping''' (62:57~67:09). data 블록 → (inode #, offset). 이게 있어서 segment 단위로 liveness 를 판정한다. → [[segment summary와 liveness]]
+{/exam}
+{exam}
+'''GC 시점은 hybrid''' (67:17~69:53). full 일 때는 필수, idle · periodic 과 섞어 쓴다. 청소는 cold 먼저, hot 나중.
+{/exam}
+
+=== 수업 중 질문 ===
+* "이 구조에서 tuning knob 은 무엇인가?" → write buffer(segment) 크기.
+* "journal 처럼 LFS 도 circular queue 를 쓸 수 있나? journal 에선 왜 되나?" → 위 세 번째 박스.
+
+=== 공지 ===
+* '''12/2(수) 퀴즈'''가 있다(71:07~71:53, "we have the quiz on Wednesday"). 원래 퀴즈 전에 23강을 끝내려 했지만 시간이 지나서, '''LFS crash recovery 는 수요일 퀴즈 뒤에''' 설명한다.
+* p.8 "R_effecitve", p.19 "memory memory" 같은 오타는 언급하지 않았다.[* 교수님은 4 KB(page 단위)로 쓰면 성능이 "80% 또는 그 이하로" 줄어든다고 말했다. 슬라이드 식으로 실제 계산하면 4 KB 의 $R_{effective}$ 는 peak 의 약 0.4% 다([[segment 크기 계산]]). 말로 한 숫자보다 훨씬 나쁘다.]
+
+== 슬라이드 메모 ==
+{warn}
+* p.6 그림: 주소 표시가 A0, A1, A2, A3, A5 뿐이다. I[j] 칸(A4)과 I[k] 칸(A6)에는 주소가 안 적혀 있다. I[k] 가 blk[0]:A5 를 가리키는 것으로 보아 D[k,0] 이 A5, I[j] 가 그 앞 A4 다.
+* p.8 첫 줄: "R_effecitve" 는 R_effective 오타다.
+* p.9 그림: "Inode Bmap", "Data Bmap" 은 inode bitmap, data bitmap 이다. imap(inode map)과 헷갈리지 말 것.
+* p.16: "a singe data block" 은 single 오타다. 덮어쓴 뒤의 새 inode 칸에 주소가 없고, imap 도 그림에서 빠져 있다.
+* p.19: "cached in the memory memory" 는 memory 가 두 번 들어간 오타다.
+* p.21 그림은 "Checkpoint (CP)" 라고 썼지만 본문은 CR 이다. 같은 것이다.
+* p.22 와 p.23 그림에서 CR2 의 점선(tail 포인터)이 가리키는 segment 가 다르다. p.22 는 뒤쪽 회색 segment, p.23 은 두 번째 segment 다. 두 CR 이 서로 다른 시점의 log 끝을 적는다는 것만 보면 된다.
+{/warn}
+
+== 시험에 나온다면 ==
+{info}위 교수 강조 다섯 가지 외에, 중간고사 형식(객관식 + full term + 규칙 주고 손으로 돌리기)에 맞춰 보면 이렇다. crash recovery(p.21~23)는 12/2 수업 뒤에 보강한다.
+* 계산: $D = \frac{F}{1-F} \times R_{peak} \times T_{position}$ 에 숫자 넣기, $R_{effective}$ 구하기([[segment 크기 계산]]). 21강 [[large-file exception]] 의 chunk 계산과 같은 식이다.
+* 손으로 돌리기: 쓰기 순서를 주고 A0, A1, … 에 무엇이 가는지, CR·imap 이 무엇을 가리키는지, 어느 블록이 garbage 인지([[LFS garbage collection]]). SS 를 주고 live/dead 판정([[segment summary와 liveness]]).
+* 용어: segment, write buffer, inode map, checkpoint region, segment summary block, roll forward, hot/cold segment.
+* 객관식: CR 을 30초마다만 쓰는 이유, CR 을 둘 두는 이유, imap 을 고정 위치에 두지 않는 이유, 디렉터리가 inode 주소 대신 inode 번호를 적어서 생기는 이점.
+{/info}
+
+== 시험 직전 체크 ==
+# LFS = 디스크 전체를 log 로 보고 모든 쓰기를 끝에 이어 붙인다. 제자리 덮어쓰기 없음. flash(SSD)에 잘 맞는다(erase-before-write).
+# write buffer 에 모아 segment 로 쓴다. 블록 하나씩 쓰면 사이마다 $T_{rotate} - \delta$ 를 기다린다.
+# $D = \frac{F}{1-F} \times R_{peak} \times T_{position}$. F = 0.9, 10 ms, 100 MB/s → 9 MB. 크게 하면 crash 때 잃는 양도 크다(reliability vs performance).
+# imap: inode 번호 → inode 주소. 조각으로 data·inode 옆에 같이 쓴다.
+# CR: 고정 위치, 최신 imap 조각 주소. 30초마다.
+# 읽기: CR → imap(메모리) → inode → data.
+# SS: segment 머리, data 블록마다 (inode #, offset). 최신 inode 가 그 주소를 가리키면 live.
+# journal 은 circular queue 로 차례로 버리지만 LFS 는 stale 이 무작위 위치 → GC. 시점은 hybrid, cold 먼저·hot 나중.
+# CR 은 둘, 번갈아. 머리·끝 timestamp 가 같은 최신 CR 을 쓴다. 그 뒤는 roll forward.
+
+== 관련 문서 ==
+* [[기말고사]] · [[FSCK와 Journaling]] (22강, 이전) · [[Fast File System]] (21강) · [[파일 시스템 구현]] (20강)
+* [[segment와 write buffering]] · [[segment 크기 계산]] · [[inode map]] · [[checkpoint region]] · [[LFS 읽기 경로]]
+* [[LFS garbage collection]] · [[segment summary와 liveness]] · [[LFS crash recovery]]
+* [[data journaling]] (double write 와 비교) · [[디스크 접근 시간]] (seek, rotational latency) · [[inode]]

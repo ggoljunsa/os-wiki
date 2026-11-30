@@ -1,0 +1,104 @@
+key: LFS garbage collection
+title: LFS garbage collection: 옛 판을 치우는 일
+category: 23강 Log-structured File Systems
+---
+{info}23강 슬라이드 p.15~17, p.20 과 11/30 수업 녹음(57:52~62:57, 67:17~69:53)으로 썼다.{/info}
+
+LFS 는 무엇을 고치든 새 자리에 쓴다. 그러니 옛 판은 디스크에 그대로 남는다. 이 문서는 그 옛 판이 무엇이고, 왜 journal 처럼 쉽게 치울 수 없는지, 언제 어느 segment 부터 치우는지를 본다. 살았는지 죽었는지 가리는 방법은 [[segment summary와 liveness]] 에 따로 있다. ⭐⭐⭐
+
+== 옛 판이 남는다 (p.15) ==
+{def}p.15: "LFS keeps writing newer version of file to new locations. Thus, LFS leaves the older versions of file structures all over the disk, call as '''garbage'''."{/def}
+
+새 판이 생기면 옛 판을 가리키는 것이 없어진다. 아무도 안 가리키는 옛 판이 '''garbage''' 다. 치우지 않으면 디스크가 garbage 로 찬다.
+
+=== journal 처럼 원형으로 쓰면 안 되나? (수업 질문) ===
+교수님은 p.15 에서 학생들에게 물었다. "journal 도 log 가 끝없이 커지는 문제가 있었고 circular queue 로 풀었다([[circular log]]). LFS 도 같은 방법을 쓸 수 있나? journal 에서는 왜 그게 되나?"
+
+답은 두 log 의 성격 차이에 있다.
+* '''journal''' 에는 main structure(inode table, bitmap, data 영역)가 따로 있다. 저널의 내용은 결국 main structure 로 옮겨 가는 '''임시 데이터'''다. 그래서 오래된 것부터 차례로 버릴 수 있다. 버려도 되는 칸이 늘 log 의 앞쪽에 모인다.
+* '''LFS''' 에는 main structure 가 없다. log 자체가 최종 위치다. 어느 블록이 stale 이 되는지는 '''사용자가 무엇을 고치느냐'''에 달려 있어서, stale 블록이 log 의 '''아무 위치'''에나 생긴다.
+
+교수님이 든 예는 이렇다. 파일 k 의 A0 을 덮어쓰면 A0, A1 이 stale 이 된다. 여기까지는 앞쪽이라 순서대로 버릴 수 있을 것 같다. 그런데 파일 k 는 그대로 두고 디렉터리만 고치면, 디렉터리 블록은 stale 이 되고 바로 옆 파일 k 의 블록은 여전히 valid 다. 앞에서부터 차례로 버리면 살아 있는 블록까지 버리게 된다. 그래서 LFS 는 원형으로 돌려 쓰더라도 '''살아 있는 블록을 골라 내는 garbage collection''' 이 따로 필요하다.[* 녹음 57:52~60:25. 교수님 표현으로는 "we can just use the circular queue structure, but we need to have the garbage collection" 이다.]
+
+{exam}
+'''journal 은 circular queue 로 되는데 LFS 는 왜 GC 가 필요한가''' (11/30 수업 질문). journal 은 main structure 로 반영되는 임시 데이터라 오래된 순서대로 버릴 수 있다. LFS 는 stale 데이터가 사용자 접근에 따라 무작위 위치에 생긴다.
+{/exam}
+
+== 두 가지 예 (p.16) ==
+{def}p.16: "For a file with a singe data block: Overwrite the data block: both old data block and inode become garbage. Append a block to that original file k: old inode becomes garbage."{/def}
+
+[[img:L23-16.png|p.16 — 위: D0 을 덮어쓰면 A0 의 D0 과 옛 I[k] 가 둘 다 garbage. 아래: D1 을 덧붙이면 옛 I[k] 만 garbage 이고 A0 의 D0 은 새 I[k] 가 계속 가리킨다|large]]
+
+파일 k 는 블록 하나(D0, A0)짜리이고 inode 는 A1 에 있다.
+* '''덮어쓰기'''(위 그림): D0 의 새 내용을 A4 에 쓰고, 새 I[k] 는 `blk[0]:A4` 다. 그러면 A0 의 옛 D0 을 가리키는 inode 가 없다. A1 의 옛 I[k] 도 imap 이 더는 가리키지 않는다. 점선 상자 둘 다 garbage 다.
+* '''덧붙이기'''(아래 그림): 새 블록 D1 을 A4 에 쓰고, 새 I[k] 는 `blk[0]:A0`, `blk[1]:A4` 다. 굵은 화살표처럼 새 I[k] 가 A0 을 '''여전히 가리킨다'''. 그래서 garbage 는 옛 I[k] 하나뿐이다.
+
+같은 A0 이라도 그 뒤에 무슨 일이 있었느냐에 따라 살아 있기도 하고 죽기도 한다. 그래서 블록마다 살았는지 따로 판정해야 한다([[segment summary와 liveness]]).[* 그림에는 imap 이 안 그려져 있다. 실제로는 새 inode 의 위치를 적은 imap 조각도 같이 쓰이니, 옛 imap 조각도 garbage 가 된다. [[Log-structured File System|23강 허브]] 의 시뮬레이터에서 "p.16" 예제를 고르면 imap 까지 넣어 보여 준다. 슬라이드의 "singe" 는 single 오타다.]
+
+
+{mini}
+# 파일 k 가 D0(A0), I[k](A1) 이다. D0 을 덮어쓴 뒤 garbage 가 되는 주소를 모두 쓰라(imap 은 무시).
+# 같은 파일에 D1 을 덧붙인 경우는?
+# 덧붙인 경우 A0 이 garbage 가 아닌 이유를 한 문장으로.
+{/mini}
+{answer}
+# '''A0, A1'''. 옛 data 와 옛 inode 둘 다.
+# '''A1''' 하나(옛 inode). imap 까지 치면 옛 imap 조각도.
+# 새 I[k] 의 blk[0] 이 '''여전히 A0''' 을 가리키기 때문이다.
+{/answer}
+
+== 옛 판을 남겨 두면? versioning 과 GC (p.17) ==
+{def}p.17: "One possibility: '''Versioning file system''': keep the older versions around; Users can restore old file versions later. LFS approach: '''Garbage Collection (GC)''': Keep only the latest live version and periodically clean old dead versions. GC is performed in a '''segment-by-segment''' basis."{/def}
+
+옛 판을 일부러 남기는 길도 있다. '''versioning file system''' 은 옛 판을 지우지 않고 두어서, 사용자가 나중에 예전 판으로 되돌릴 수 있게 한다. 교수님은 리포트나 코드의 옛 버전을 되살릴 때 유용하다고 했다. 하지만 옛 판이 공간을 계속 먹으니 결국 오래된 것은 지워야 하고, 그러면 여기도 GC 가 필요하다.[* 녹음 60:25~62:57. 슬라이드가 든 WAFL 은 이 방향의 예다. 옛 판을 snapshot 으로 남겨 사용자가 볼 수 있게 한다. OSTEP 43장은 이를 "청소 문제를 기능으로 바꿨다" 고 평한다.]
+
+보통의 LFS 는 '''최신의 살아 있는 판만''' 남기고, 죽은 옛 판은 주기적으로 치운다. 치우는 단위는 '''segment''' 다. 블록 하나씩 치우면 빈 칸이 여기저기 생길 뿐, 다음에 segment 를 통째로 쓸 연속 공간이 안 생긴다. 그래서 cleaner 는 segment 몇 개를 읽어 살아 있는 블록만 골라 새 segment 에 모아 쓰고, 읽은 segment 들을 통째로 비운다.[* OSTEP 의 설명이다. M 개의 segment 를 읽어 살아 있는 블록을 N 개(N < M)의 새 segment 로 압축해 쓰고, M 개를 빈 segment 로 돌려준다.]
+
+== 언제, 어느 segment 를 (p.20) ==
+{def}p.20: "When to clean: When the disk is full; During idle time; Periodically. Which blocks to clean: Segregate '''hot/cold''' segments. Hot segment: frequently over-written (Many blocks are getting over-written if we wait a long time before cleaning). Cold segment: relatively stable (May have a few dead blocks, but the other blocks are stable). Clean cold segment sooner and hot segment later."{/def}
+
+=== 언제 ===
+슬라이드의 세 시점은 각각 장단점이 있다.
+* '''디스크가 가득 찼을 때''': 빈 segment 가 없으면 더 쓸 수 없으니 이때는 반드시 해야 한다. 하지만 이때만 하면 사용자가 쓰려는 순간에 청소가 끼어들어 성능이 크게 떨어진다.
+* '''idle 일 때''': I/O 가 없을 때 하면 사용자 요청과 안 겹친다.
+* '''주기적으로''': 일정 간격으로 조금씩 한다.
+
+교수님은 아무 때나 GC 를 돌리면 I/O 가 몰리는 시간에 걸릴 수 있다고 하며, 실제로는 세 방법을 '''섞어서(hybrid)''' 쓴다고 했다.[* 녹음 67:17~69:53. "actually they are done in hybrid". 디스크가 찼을 때는 "mandatory" 라고 했다.]
+
+=== 어느 segment 부터 ===
+segment 를 '''hot''' 과 '''cold''' 로 나눈다.
+* '''hot segment''': 자주 덮어쓰이는 블록이 든 segment. 지금 치워 봐야 살아 있던 블록이 곧 또 덮어쓰여 죽는다. 조금 기다리면 죽은 블록이 훨씬 많아진다. 그러니 '''나중에''' 치운다.
+* '''cold segment''': 잘 안 바뀌는 블록이 든 segment. 죽은 블록이 조금 있지만 나머지는 오래 그대로다. 기다려도 더 나아지지 않으니 '''먼저''' 치운다.
+
+치우는 비용은 살아 있는 블록을 옮기는 양에 비례한다. hot segment 는 기다릴수록 옮길 것이 줄어드니 미루는 것이 이득이다.
+
+{analogy}
+냉장고 정리를 생각해 보자. 매일 넣고 빼는 칸(hot)은 오늘 정리해도 내일 또 엉망이니 주말에 몰아서 한다. 거의 안 여는 칸(cold)은 상한 것 몇 개만 빼면 오래 깨끗하니 보일 때 바로 정리한다.
+{/analogy}
+
+{exam}
+'''GC 시점은 hybrid''' (11/30 수업). 디스크가 찼을 때는 필수지만 그때만 하면 성능 타격이 크고, 아무 때나 하면 I/O 가 몰리는 시간에 걸릴 수 있다. 그래서 full · idle · periodic 을 섞어 쓴다.
+{/exam}
+
+{mini}
+# p.20 의 청소 시점 셋을 쓰라. 셋 중 빠뜨릴 수 없는 것은?
+# hot segment 를 나중에 치우는 이유를 한 문장으로.
+# 옳은 것을 모두 고르라. (1) GC 는 블록 단위로 한다. (2) versioning file system 은 옛 판을 남겨 복원할 수 있게 한다. (3) cold segment 를 먼저 치운다. (4) LFS 는 journal 처럼 log 앞쪽부터 차례로 버리면 된다.
+{/mini}
+{answer}
+# '''disk full''', '''idle time''', '''periodically'''. 디스크가 가득 찼을 때는 반드시 해야 한다(mandatory).
+# 기다리면 그 안의 블록이 더 많이 덮어쓰여 죽으므로, 나중에 치우면 옮길 live 블록이 적다.
+# '''(2), (3)'''. (1) GC 는 '''segment 단위'''다. (4) LFS 는 stale 블록이 무작위 위치에 생겨서 앞에서부터 버리면 live 블록도 버리게 된다.
+{/answer}
+
+== 시험 직전 체크 ==
+# garbage = 새 판이 생겨 아무도 안 가리키는 옛 판.
+# 덮어쓰기: 옛 data + 옛 inode 가 garbage. 덧붙이기: 옛 inode 만.
+# journal 은 임시 데이터라 circular 로 차례로 버리면 되지만, LFS 는 stale 이 무작위 위치 → GC.
+# versioning FS: 옛 판 보존. LFS: 최신 live 만, segment 단위로 청소.
+# 시점: full(필수) · idle · periodic 을 섞는다(hybrid).
+# cold 먼저, hot 나중.
+
+== 관련 문서 ==
+* [[Log-structured File System]] (23강 허브) · [[LFS 읽기 경로]] (앞) · [[segment summary와 liveness]] (다음)
+* [[circular log]] (22강, journal 의 원형 재사용) · [[segment와 write buffering]]

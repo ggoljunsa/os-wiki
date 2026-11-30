@@ -1,0 +1,82 @@
+key: LFS crash recovery
+title: LFS crash recovery: CR 두 개와 roll forward
+category: 23강 Log-structured File Systems
+---
+{info}23강 p.21~23 을 다룬다. 11/30 수업은 p.21 앞부분에서 시간이 다 돼 끝났고, 교수님이 '''crash recovery 는 12/2(수) 퀴즈 뒤에 설명'''한다고 했다. 이 문서는 '''슬라이드 기준'''이다. 12/2 녹음이 오면 고친다.{/info}
+
+LFS 는 옛 판을 덮어쓰지 않으니 crash 에 강하다고 했다([[Log-structured File System|p.2]]). 하지만 crash 가 아예 문제가 안 되는 것은 아니다. LFS 가 디스크에 쓰는 것은 두 종류다. segment 와 [[checkpoint region]] 이다. 둘 중 어느 것을 쓰다 죽어도 복구할 방법이 있어야 한다. ⭐⭐
+
+== log 는 어떻게 이어져 있나 (p.21) ==
+{def}p.21: "During normal operation, LFS buffers writes in a segment, writes the segment to disk, and then (periodically) update the checkpoint region. LFS organizes these writes in a log: The checkpoint region (CR) points to a head and tail segment. Each segment points to the next segment to be written. LFS also periodically updates the checkpoint region. Crashes could happen while writing either to the CR or to a segment. How to do crash recovery in either case?"{/def}
+
+[[img:L23-21.png|p.21 — CR 의 노란 칸이 Head segment 를, 보라 칸이 Tail segment 를 가리키고, segment 들은 next 포인터로 이어진다. 번개 ❶ 은 CR 을 쓰다, ❷ 는 segment 를 쓰다 crash|large]]
+
+평소 LFS 는 이렇게 돈다. 쓰기를 segment 에 모아 디스크에 쓰고, 가끔(예: 30초마다) CR 을 고친다. segment 들은 디스크에 흩어져 있어도 '''각 segment 가 다음에 쓸 segment 를 가리키는''' 포인터로 이어진다. 연결 리스트와 같다. CR 은 이 리스트의 처음(Head segment)과 끝(Tail segment)을 가리킨다.[* 그림 제목은 "Checkpoint (CP)" 지만 본문의 CR 과 같은 것이다. 11/30 수업에서 교수님은 이 그림을 설명하며 LFS 의 CR 은 journaling 의 checkpointing 과는 다르다고 말했다. CR 은 어느 segment 가 쓰이고 있고 어느 것이 비었는지 찾는 출발점이다(녹음 70:40~71:07).]
+
+그림의 번개 둘이 두 경우다.
+* ❶ '''CR 을 쓰다가''' crash.
+* ❷ '''segment 를 쓰다가''' crash.
+
+== Case 1: CR 을 쓰다 crash (p.22) ==
+{def}p.22: "Case 1: crash occurs when writing to the CR. LFS keeps '''two CRs''' and writes to them alternately. CR first writes out a header with timestamp (TS1), then the body of the CR, and then finally last block with timestamp (TS1). LFS can detect CR update by seeing an inconsistent pair of timestamps. By choosing to use the most recent CR that has consistent timestamps, LFS achieves consistent update of the CR."{/def}
+
+[[img:L23-22.png|p.22 — CR1 은 앞뒤에 TS1, CR2 는 앞뒤에 TS2 가 붙어 있다. 두 CR 이 각자 다른 시점의 log 를 가리킨다|large]]
+
+CR 을 반쯤 쓰다 죽으면 그 CR 은 믿을 수 없다. LFS 는 세 가지로 이 문제를 푼다.
+* '''CR 을 둘 둔다'''(CR1, CR2). 번갈아 쓴다. 하나를 쓰다 죽어도 다른 하나는 멀쩡하다.[* OSTEP 은 두 CR 을 디스크 양 끝에 하나씩 둔다고 쓴다.]
+* CR 을 쓸 때 '''머리에 timestamp, 그다음 본문, 마지막 블록에 같은 timestamp''' 를 쓴다. 위 그림의 CR1 앞뒤 파란 칸 TS1 이 그것이다.
+* 복구할 때 두 CR 의 앞뒤 timestamp 를 본다. '''짝이 맞는 것 중 가장 최근''' CR 을 쓴다.
+
+왜 짝을 보면 되는지 따져 보자. CR2 를 새로 쓰다가 머리에 TS3 를 쓰고 본문까지 쓴 뒤 죽었다고 하자. 끝 블록은 아직 옛 값 TS2 다. 그러면 CR2 는 앞이 TS3, 뒤가 TS2 로 짝이 안 맞는다. 쓰다 만 CR 이라는 뜻이니 버리고, 짝이 맞는 CR1 을 쓴다. 끝 블록까지 다 쓰였다면 앞뒤가 둘 다 TS3 이고, 그게 가장 최근이니 CR2 를 쓴다.[* 22강 [[journal commit과 recovery]] 에서 TxB 와 TxE 에 같은 TID 를 넣고, TxE 를 맨 마지막에 따로 써서 "끝까지 쓰였는지" 를 확인한 것과 같은 생각이다.]
+
+{mini}
+# LFS 가 CR 을 두 개 두는 이유를 한 문장으로.
+# 복구 때 CR1 = (TS5 … TS5), CR2 = (TS6 … TS4) 이다. 어느 CR 을 쓰나? 이유는?
+# CR1 = (TS5 … TS5), CR2 = (TS6 … TS6) 이면?
+{/mini}
+{answer}
+# 하나를 쓰다 crash 가 나도 '''다른 하나는 온전'''하게 남기기 위해서다(번갈아 쓴다).
+# '''CR1'''. CR2 는 앞뒤 timestamp 가 달라 쓰다 만 것이다. 짝이 맞는 것은 CR1 뿐이다.
+# '''CR2'''. 둘 다 짝이 맞고 TS6 이 더 최근이다.
+{/answer}
+
+== Case 2: segment 를 쓰다 crash, roll forward (p.23) ==
+{def}p.23: "Case 2: crash occurs when writing to a segment. Because LFS periodically writes the CR every 30s, the last consistent snapshot may be quite old. LFS tries to rebuild segments through a '''roll forward'''. 1. Start with the last CR (e.g., CR1) 2. Find the end of the log in the CR 3. Use that to read through the next segments"{/def}
+
+[[img:L23-23.png|p.23 — ❶ CR1 에서 시작, ❷ CR1 이 가리키는 Tail segment(log 끝), ❸ 그 뒤로 next 포인터를 따라 이어진 segment 들을 읽는다|large]]
+
+CR 은 30초마다만 쓴다([[checkpoint region]]). 그러니 짝이 맞는 최신 CR 을 골라도 그건 최대 30초 전의 모습이다. 그 뒤에 쓴 segment 들은 디스크에 있지만 CR 은 모른다. 그대로 두면 30초 동안의 쓰기가 다 사라진다.
+
+그래서 '''roll forward''' 를 한다. 위 그림의 번호대로다.
+# ❶ 마지막(짝이 맞는 최신) CR 에서 시작한다. 그림에서는 CR1.
+# ❷ CR 에 적힌 log 의 끝, 즉 Tail segment 를 찾는다.
+# ❸ Tail segment 의 next 포인터를 따라 그 뒤에 쓰인 segment 들을 차례로 읽어 반영한다.
+
+segment 안에는 새 inode 와 imap 조각이 들어 있으니, 이것들을 읽어 메모리의 imap 을 최신으로 맞추면 CR 이후의 쓰기도 되살아난다. 쓰다가 crash 가 난 마지막 segment 는 온전하지 않으니 반영하지 않는다. 그 segment 에 들어 있던 갱신만 잃는다.[* 슬라이드는 roll forward 가 어디서 멈추는지, 쓰다 만 segment 를 어떻게 알아보는지는 말하지 않는다. OSTEP 도 큰 줄기만 설명한다. 12/2 수업에서 보충될 수 있다.]
+
+[[anim:lfs_roll_forward|앞부분은 Case 1(CR2 의 TS3·TS2 짝이 안 맞아 CR1 을 고른다), 뒷부분은 Case 2(CR1 의 Tail S3 부터 S4 로 roll forward)다. 두 경우가 어디서 갈리는지 보라]]
+
+{analogy}
+게임 세이브 파일을 두 슬롯에 번갈아 저장한다고 하자. 저장 중에 전원이 나가면 그 슬롯은 깨졌지만 다른 슬롯은 멀쩡하다(Case 1). 그런데 세이브는 30초마다라서 마지막 세이브 뒤에 한 플레이가 있다. 그 사이 기록(segment)이 남아 있으면 세이브 지점에서부터 이어 재생해서 따라잡는다(roll forward, Case 2).
+{/analogy}
+
+{mini}
+# CR 을 골랐는데도 roll forward 가 필요한 이유를 한 문장으로.
+# roll forward 세 단계를 순서대로 쓰라.
+# 옳은 것을 모두 고르라. (1) roll forward 는 CR 에 적힌 Head segment 부터 시작한다. (2) segment 들은 next 포인터로 이어져 있다. (3) CR 은 짝이 맞는 timestamp 를 가진 것 중 최신을 쓴다. (4) CR 을 자주 쓸수록 roll forward 할 양이 줄어든다.
+{/mini}
+{answer}
+# CR 은 30초마다만 쓰여서, 고른 CR 이 가리키는 상태 '''뒤에 쓰인 segment''' 가 있을 수 있기 때문이다.
+# '''마지막 CR 에서 시작 → CR 의 log 끝(Tail) 찾기 → next 포인터로 뒤의 segment 읽기'''.
+# '''(2), (3), (4)'''. (1) 은 틀렸다. roll forward 는 log 의 '''끝(Tail)''' 에서 시작해 그 뒤를 읽는다. (4) 는 맞지만, 대신 CR 쓰기(고정 위치로의 이동)가 잦아져 성능이 떨어진다.
+{/answer}
+
+== 시험 직전 체크 ==
+# CR 이 Head·Tail segment 를 가리키고, segment 마다 다음 segment 포인터.
+# Case 1 (CR 쓰다 crash): CR 두 개를 번갈아. 머리 TS → 본문 → 끝 TS. 짝이 맞는 최신 CR 사용.
+# Case 2 (segment 쓰다 crash): 최신 CR 의 log 끝부터 next 포인터를 따라 roll forward.
+# crash recovery 는 12/2 수업 예정. 교수 강조는 아직 모른다.
+
+== 관련 문서 ==
+* [[Log-structured File System]] (23강 허브) · [[segment summary와 liveness]] (앞) · [[checkpoint region]]
+* [[journal commit과 recovery]] (22강, TxE 로 끝까지 쓰였는지 확인) · [[FSCK와 Journaling]]

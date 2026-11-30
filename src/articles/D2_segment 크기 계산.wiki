@@ -1,0 +1,113 @@
+key: segment 크기 계산
+title: segment 크기 계산: 얼마나 모았다가 써야 하나
+category: 23강 Log-structured File Systems
+---
+23강 p.7~8 을 다룬다. [[segment와 write buffering]] 에서 쓰기를 모았다가 한 번에 쓰기로 했다. 이 문서는 "얼마나 모아야 하나" 를 식으로 푼다. 23강에서 숫자를 넣어 손으로 계산할 곳은 여기뿐이다. 11/30 수업(46:41~50:17)의 설명도 넣었다. ⭐⭐⭐
+
+== 한 번 쓰는 데 걸리는 시간 (p.7) ==
+{def}p.7: "Each write to disk has fixed overhead of '''positioning'''. Time to write out D MB: $T_{write} = T_{position} + \frac{D}{R_{peak}}$ ($T_{position}$: positioning time (second), $R_{peak}$: disk transfer rate (e.g., 100 MB/s)). To amortize the cost, how much should LFS buffer before writing? Effective rate of writing can be denoted as follows: $R_{effective} = \frac{D}{T_{write}} = \frac{D}{T_{position} + \frac{D}{R_{peak}}}$"{/def}
+
+디스크에 한 번 쓸 때마다 드는 시간은 두 부분이다.
+* '''positioning''': head 를 옮기고(seek) 원하는 섹터가 올 때까지 기다리는(rotation) 시간. 얼마를 쓰든 한 번 쓸 때마다 고정으로 든다. $T_{position}$.
+* '''전송''': 실제로 D MB 를 쓰는 시간. 디스크의 최대 전송 속도 $R_{peak}$ 로 나누면 $D / R_{peak}$ 다.
+
+둘을 더한 것이 $T_{write}$ 다. 그러면 이번 쓰기에서 실제로 낸 속도는 쓴 양을 걸린 시간으로 나눈 $R_{effective} = D / T_{write}$ 다.
+
+<pre class="ascii">
+ 한 번의 쓰기:  |<-- T_position -->|<------- D / R_peak ------->|
+                   (고정, 낭비)            (실제 전송)
+ D 가 작으면 앞 칸이 대부분 → R_effective 가 R_peak 보다 한참 낮다
+ D 가 크면 뒤 칸이 대부분   → R_effective 가 R_peak 에 가까워진다
+</pre>
+
+D 를 키울수록 고정 비용 $T_{position}$ 의 비중이 줄어든다. 이게 '''amortize''' 의 뜻이다.[* 21강 [[large-file exception]] 에서 FFS 가 큰 파일을 chunk 로 나눌 때 쓴 말과 같다. 거기서는 chunk 사이 seek 를, 여기서는 segment 마다의 positioning 을 덩어리를 키워서 희석한다.]
+
+숫자로 감을 잡아 보자. $T_{position}$ = 10 ms, $R_{peak}$ = 100 MB/s 인 디스크에 4 KB 블록 하나만 쓰면
+
+$$R_{effective} = \frac{0.004\ \text{MB}}{0.01\ \text{s} + 0.00004\ \text{s}} \approx 0.4\ \text{MB/s}$$
+
+peak 의 0.4% 밖에 안 된다. 1 MB 를 모아 쓰면 $1 / (0.01 + 0.01) = 50$ MB/s, peak 의 절반이다.
+
+== 목표 속도에서 D 를 거꾸로 구한다 (p.8) ==
+{def}p.8: "Assume that $R_{effective} = F \times R_{peak}$, where F (0~1.0) is a fraction of a peak disk transfer rate ($R_{peak}$). Solve for D: $D = \frac{F}{1-F} \times R_{peak} \times T_{position}$. If F = 0.9, when $T_{position}$ = 10 ms and $R_{peak}$ = 100 MB/s, D = 9 MB. A segment size should be 9MB at least."{/def}
+
+이번엔 반대로 묻는다. peak 의 F 배(예: 90%)를 내고 싶다면 D 는 얼마여야 하나? $R_{effective} = F \times R_{peak}$ 로 놓고 D 에 대해 푼다. 슬라이드의 줄을 한 줄씩 따라가면 이렇다.
+
+$$\frac{D}{T_{position} + \frac{D}{R_{peak}}} = F \times R_{peak}$$
+
+양변에 분모를 곱한다.
+
+$$D = F \times R_{peak} \times \left(T_{position} + \frac{D}{R_{peak}}\right) = F \times R_{peak} \times T_{position} + F \times D$$
+
+두 번째 항은 $R_{peak}$ 가 약분돼서 $F \times D$ 다. D 가 들어간 항을 왼쪽으로 모은다.
+
+$$D - F \times D = F \times R_{peak} \times T_{position}$$
+
+$$D\,(1 - F) = F \times R_{peak} \times T_{position}$$
+
+$$D = \frac{F}{1-F} \times R_{peak} \times T_{position}$$
+
+슬라이드는 세 번째 줄(약분 전 모양)에서 바로 마지막 줄로 건너뛴다. 빠진 단계는 "F × D 를 왼쪽으로 옮겨 묶는다" 하나다.
+
+=== 슬라이드 예제: 9 MB ===
+F = 0.9, $T_{position}$ = 10 ms = 0.01 s, $R_{peak}$ = 100 MB/s 를 넣는다.
+
+<pre class="ascii">
+ F / (1 − F)          = 0.9 / 0.1        = 9
+ R_peak × T_position  = 100 MB/s × 0.01 s = 1 MB
+ D                    = 9 × 1 MB         = '''9 MB'''
+</pre>
+
+맞는지 거꾸로 확인해 보자. 9 MB 를 쓰는 시간은 $T_{write}$ = 0.01 + 9/100 = 0.1 s 이고, $R_{effective}$ = 9 / 0.1 = 90 MB/s 다. 100 MB/s 의 90% 가 맞다. 그래서 슬라이드는 "segment 는 '''최소 9 MB'''" 라고 결론짓는다.[* OSTEP 43장도 같은 식, 같은 숫자(90%, 10 ms, 100 MB/s → 9 MB)를 쓴다. 실제 LFS 의 segment 는 수 MB 정도였다.]
+
+=== F 에 따라 얼마나 커지나 ===
+$\frac{F}{1-F}$ 는 F 가 1 에 가까워질수록 빠르게 커진다. 같은 디스크($R_{peak} \times T_{position}$ = 1 MB)에서 보면 이렇다.
+{|
+! 목표 F || $\frac{F}{1-F}$ || D
+|-
+| 0.5 || 1 || 1 MB
+|-
+| 0.9 || 9 || 9 MB
+|-
+| 0.95 || 19 || 19 MB
+|-
+| 0.99 || 99 || 99 MB
+|}
+90% 에서 99% 로 9%p 를 더 얻으려면 segment 가 11 배 커져야 한다. F = 1(peak 그대로)은 D 가 무한대여야 하니 불가능하다.
+
+F = 0.5 일 때 D = $R_{peak} \times T_{position}$ 이 된다. 시간의 절반은 positioning, 절반은 전송이라는 뜻이다. 21강 [[large-file exception]] 의 "40 MB/s × 10 ms = 409.6 KB" 가 바로 이 경우다.[* 21강 p.16 그래프의 "90% 에 3.69M" 도 이 식으로 나온다. F = 0.9 면 9 × 409.6 KB = 3,686.4 KB 이고, 그래프의 3.69M 이 이 값이다.]
+
+=== 크게 하면 무엇을 잃나 (수업) ===
+식만 보면 segment 는 클수록 좋다. 교수님은 바로 반대쪽을 짚었다. segment 를 키우면 디스크에 내려가기 전까지 메모리 버퍼에 머무는 데이터가 많아진다. crash 가 나면 그만큼 잃는다. 9 MB segment 라면 최대 9 MB 를 잃을 수 있다. 반대로 page 단위(4 KB)로 쓰면 잃는 양은 작지만 성능이 크게 떨어진다.[* 녹음 49:02~50:17. "there is always the trade-off in engineering". 교수님은 4 KB 면 성능이 "80% 또는 그 이하" 로 준다고 했지만, 위에서 계산한 대로 슬라이드 식으로는 peak 의 0.4% 남짓이다.] 그래도 보통은 성능을 택해서 이 식으로 segment 크기를 정한다고 했다.
+
+{exam}
+'''segment 크기 = reliability 와 performance 의 trade-off''' (11/30 수업). 크게 하면 $R_{effective}$ 가 peak 에 가까워지지만, crash 때 버퍼에 있던 segment 만큼(예: 9 MB) 데이터를 잃을 수 있다.
+{/exam}
+
+{analogy}
+고속도로 톨게이트를 지날 때마다 1 분씩 선다고 하자. 1 km 마다 톨게이트가 있으면 평균 속도가 형편없다. 톨게이트 사이를 길게 잡을수록(segment 를 크게) 평균 속도가 제한 속도에 가까워진다. 하지만 제한 속도에 완전히 닿으려면 톨게이트가 아예 없어야 한다.
+{/analogy}
+
+{mini}
+# $T_{position}$ = 10 ms, $R_{peak}$ = 100 MB/s 에서 peak 의 95% 를 내려면 segment 는 몇 MB 이상이어야 하나?
+# 같은 디스크에서 D = 9 MB 일 때 $T_{write}$ 는 몇 ms 인가?
+# $T_{position}$ = 5 ms, $R_{peak}$ = 200 MB/s, F = 0.8 이면 D 는?
+# 다음 중 옳은 것을 모두 고르라. (1) D 를 두 배로 하면 $R_{effective}$ 도 두 배가 된다. (2) F 가 1 에 가까울수록 필요한 D 가 급격히 커진다. (3) $T_{position}$ 이 작은 장치일수록 같은 F 에 필요한 D 가 작다. (4) F = 0.5 이면 D = $R_{peak} \times T_{position}$ 이다.
+{/mini}
+{answer}
+# $\frac{0.95}{0.05} \times 100 \times 0.01$ = 19 × 1 = '''19 MB'''.
+# 10 ms + 9 MB ÷ 100 MB/s = 10 + 90 = '''100 ms'''.
+# $\frac{0.8}{0.2} \times 200 \times 0.005$ = 4 × 1 = '''4 MB'''.
+# '''(2), (3), (4)'''. (1) 은 틀렸다. $T_{position}$ 이 고정으로 끼어 있어서 $R_{effective}$ 는 D 에 비례하지 않는다. 9 MB 면 90 MB/s 지만 18 MB 라고 180 MB/s 가 될 수는 없다(peak 가 100 이다). 실제로는 18 / 0.19 ≈ 94.7 MB/s 다.
+{/answer}
+
+== 시험 직전 체크 ==
+# $T_{write} = T_{position} + D / R_{peak}$, $R_{effective} = D / T_{write}$.
+# $R_{effective} = F \times R_{peak}$ 로 놓고 풀면 $D = \frac{F}{1-F} \times R_{peak} \times T_{position}$.
+# F = 0.9, 10 ms, 100 MB/s → 9 × 1 MB = 9 MB. 검산: 9 / 0.1 s = 90 MB/s.
+# F = 0.5 면 D = $R_{peak} \times T_{position}$ (21강 409.6 KB 와 같은 식).
+# segment 를 키우면 crash 때 잃는 양도 커진다: reliability vs performance.
+
+== 관련 문서 ==
+* [[Log-structured File System]] (23강 허브) · [[segment와 write buffering]] (앞) · [[inode map]] (다음)
+* [[large-file exception]] (21강, 같은 amortization 계산) · [[디스크 접근 시간]] (positioning = seek + rotation)

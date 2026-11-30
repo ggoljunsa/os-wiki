@@ -119,6 +119,10 @@ I/O 장치 · I/O 시스템 구조 · canonical device · polling과 interrupt �
 
 ### 21강 Fast File System — 파일 접두어 `BX0_`(허브 `Fast File System`)~`BX5_`. 슬라이드 `../../기말고사/강의자료/21-Fast_File_System.pdf` 25쪽 = `_slides/L21-{pp}.png`, 텍스트 `_text/21-Fast_File_System.pages.txt` (OSTEP 41장). 수업 전 작성(2026-11-23). 키: Fast File System · cylinder group · FFS 배치 정책 · large-file exception · extent · preallocation과 delayed allocation. 슬라이드 오류: p.4 "because they are contiguous" → not contiguous, p.9 예(/a/b …)와 p.10 그림(/a/c, /a/d, /a/e)이 다름
 
+### 22강 FSCK and Journaling — 파일 접두어 `C0_`(허브 `FSCK와 Journaling`)~`C7_`. 슬라이드 `../../기말고사/강의자료/22-FSCK-and_Journaling.pdf` 37쪽 = `_slides/L22-{pp}.png` (OSTEP 42장). 녹음 11/25(p.1~12)·11/30(p.13~37) 반영. 키: FSCK와 Journaling · crash consistency · crash 시나리오 · fsck · data journaling · journal commit과 recovery · circular log · ext3 journaling mode. 11/30 23:06 교수가 "checkpointing" 을 commit 처럼 말함 → 슬라이드 정의를 따른다
+
+### 23강 Log-structured File Systems — 파일 접두어 `D0_`(허브 `Log-structured File System`)~`D8_`. 슬라이드 `../../기말고사/강의자료/23-LFS.pdf` 25쪽 = `_slides/L23-{pp}.png`(PyMuPDF 90 dpi), 텍스트 `study/2학기/_tools/duo_scratch/os23.txt` (OSTEP 43장). 녹음 11/30(38:15~71:07, p.2~21) 반영, p.21~23 crash recovery 는 12/2 수업 예정(슬라이드 기준). 키: Log-structured File System · segment와 write buffering · segment 크기 계산 · inode map · checkpoint region · LFS 읽기 경로 · LFS garbage collection · segment summary와 liveness · LFS crash recovery. 슬라이드 메모: p.6 I[j](A4)·I[k](A6) 주소 표시 없음, p.8 "R_effecitve", p.9 "Inode Bmap" = inode bitmap(imap 아님), p.16 "singe"·새 inode 주소·imap 없음, p.19 "memory memory", p.21 "Checkpoint (CP)" = CR, p.22·p.23 CR2 점선이 가리키는 segment 가 다름
+
 ### 과제2 퀴즈 문제 세트 (2026-10-28) — 접두어 `BZC_`~`BZE_`. 주간문제집 `과제2_퀴즈대비/units/u1~u3.html` 을 변환(문제 {quiz} + 접힌 {answer}). 원본 문제집을 고치면 여기도 같이 고칠 것
 과제2 문제 ① kalloc · 과제2 문제 ② bcache · 과제2 퀴즈 모의
 ### 과제3 — 파일 접두어 `BY0_`(허브)~`BY9_`. 원본 `../../기말고사/문제풀이/과제3_xv6_cow/Assignment 3.pdf` (글자뿐 → ascii·sim·anim, 15·16·17강 캡처 재사용). 원본 xv6 소스 `cow` 브랜치 6e2198b (Mac `~/os/xv6-cow`, 읽기 전용). 마감 2026-12-01. '''완성 코드 금지''' (uvmcopy/usertrap/kalloc/copyout/uvmalloc 본문). 원본 코드 인용·한국어 의사코드만. 2025 풀이(`참고_2025/2025풀이_분석.md`)는 버그 설명만, 코드 옮기기 금지. 2026-11-18 작성. 이때 렌더러에 각주 `[* ]`·취소선·`{mini}` 박스를 이식(알고위키 dba4249, `_위키_문체지침.md` §6)
@@ -182,6 +186,10 @@ I/O 장치 · I/O 시스템 구조 · canonical device · polling과 interrupt �
 | fd_offset_trace | 19강 p.20~23: fd 표(0~5)와 offset, 파일 바이트 칸 + 빨간 offset 화살표 SVG. 옵션 scenario = strace_cat(p.20: open 3, read 6, write(1) 6, read 0, close) / lowest_fd(3,4,5 → close(4) → 4 → close(0) → 0) / lseek("0123456789": read 4·4·2·0, SEEK_SET 3, SEEK_CUR 5, read 2, SEEK_END −4 → 6, write AB → 012345AB89, END → 10, write Z → 크기 11) | file descriptor, 파일 offset과 lseek |
 | inode_addr | 20강 p.9: inode 번호 → inodeRegion(× 256) → addr(+ 12288) → sector(÷ 512) → blk·slot, vsfs 블록 0~7 그림에 inode 칸·같은 sector 칸 강조. 옵션 set = slide(32 → 8192, 20 KB, 40) / i0 / i17(16640, sector 32) / i79 | inode 주소 계산 |
 | fs_access_path | 20강 p.21·p.23: 캐시 빈 상태 디스크 I/O 를 한 칸씩, 슬라이드식 10열 표 SVG + 호출별·누적 I/O. 옵션 op = read(open 5 + read 3×3 = 14) / create(create 10 + write 5×3 = 25) | 파일 접근 경로 |
+| crash_scenario | 22강 p.4~11·p.16: I[v2]·B[v2]·Db 중 도착한 쓰기를 골라 crash 뒤 상태·판정(1a~2c), fsck(inode 를 믿는다) 결과 | crash 시나리오, fsck |
+| journal_trace | 22강 p.23~34: TxB → I·B·Db → TxE → checkpoint → free 를 블록 단위로, crash 지점(none/mid_write/before_commit/after_commit/mid_ckpt/before_free)·쓰기 방식(two_step/unsafe) 별 recovery | data journaling, journal commit과 recovery |
+| lfs_write_trace | 23강 p.6·p.11~12·p.14·p.16: write buffer 에 블록이 쌓였다가 segment 로 A0~ 에 한 번에, imap 조각, CR 갱신, 옛 판 garbage. 옵션 scenario = p6(D[j,0..3] A0~A3, I[j] A4, D[k,0] A5, I[k] A6, imap A7) / p12(D A0, I[k] A1, imap A2, CR→A2) / p14(D[k] A0, I[k] A1, D[dir] (foo,k) A2, I[dir] A3, imap A4) / p16_over(D0·I[k]·imap 을 A4~A6 에, A0~A2 garbage) / p16_app(D1 A4, I[k] A0/A4, A1·A2 garbage). A4·A6 등 슬라이드에 없는 주소는 "다음 칸" | Log-structured File System |
+| lfs_liveness | 23강 p.18~19: SS[A] = (N,T) → imap[N] → inode.blk[T] → == A 면 live. 옵션 scenario = p18(A0 live) / append(p.16 덧붙인 뒤 A0 live) / overwrite(덮어쓴 뒤 A0 dead, blk[0]=A4) / p6(D[j,2] = A2 live) | segment summary와 liveness |
 
 ### 엔진 API (`src/sims/_engine.js`, 모든 sim 파일이 따를 것)
 ```js
@@ -338,3 +346,8 @@ python3 build.py                        # index.html 재생성 + 문서에서 �
 | large_file_chunks | 21강 p.15~17: 위 — 큰 파일 0~9 가 G2 를 채워 작은 파일 s 가 G3 로 밀림 / 아래 — chunk 01→G2, 23→G4, 45→G6, 67→G8, 89→G0, s 는 G2 → amortization(409.6 KB 50%, 약 4 MB 90%, FFS 는 4 MB 마다) | large-file exception |
 | extent_vs_ptr | 21강 p.20: 파일 0~250 = 디스크 50~300 — indirect 포인터 칸 250 개가 행마다 차오름 vs extent 한 줄 → 삭제도 칸마다 vs 한 줄 → 조각난 파일은 길이 1 extent 가 블록마다 | extent |
 | delayed_alloc | 21강 p.23: A0 B0 A1 B1 T A2 B2 쓰고 rm T — 위(바로 할당): 디스크에 섞이고 T 자리 구멍, 할당 7 번 / 아래(delayed): page cache 에 모았다가 flush 때 A0~A2, B0~B2 이어서(요청 2 번), T 는 할당 안 함 → flush 전 전원이 나가면 손실 | preallocation과 delayed allocation |
+| journal_write_flow | 22강 p.23~34: 메모리 I[v2]·B[v2]·Db → ① 저널에 TxB·I·B·Db → ② TxE(commit) → ③ 제자리에(checkpoint) → ④ journal superblock 에 free | FSCK와 Journaling, data journaling |
+| circular_log | 22강 p.31~34: Tx1~Tx8 로 저널이 참 → Tx1~3 checkpoint → free(oldest Tx4) → Tx9·Tx10 이 앞 칸으로 wrap | circular log |
+| journal_modes | 22강 p.35: 같은 append 를 Journal / Ordered(Db 먼저 제자리) / Writeback(Db 순서 무관) 세 줄로 | ext3 journaling mode |
+| lfs_segment_append | 23강 p.5~6: D[j,0]~D[j,3], I[j], D[k,0], I[k] 가 write buffer 에 1/7…7/7 로 쌓임 → 한 덩어리로 A0~A6 에 내려감(segment) → I[j]→A0~A3, I[k]→A5 포인터 → 하나씩 쓰면 T_rotate − δ 대기 비교 | segment와 write buffering |
+| lfs_roll_forward | 23강 p.21~23: CR1(TS1·TS1, Tail S3)·CR2(TS2·TS2, S2) → S4, S5 추가 → CR2 를 TS3 로 쓰다 crash(끝 TS2) → TS3 ≠ TS2 버림, CR1 사용(Case 1) → ❶ CR1 ❷ log 끝 S3 ❸ S4 반영, 쓰다 만 S5 에서 멈춤(Case 2) | LFS crash recovery |

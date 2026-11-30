@@ -1,0 +1,71 @@
+key: inode map
+title: inode map (imap): 떠돌아다니는 inode 를 찾는 표
+category: 23강 Log-structured File Systems
+---
+23강 p.9~11 을 다룬다. LFS 는 inode 도 log 끝에 새로 쓴다([[segment와 write buffering]]). 그러면 inode 번호만 가지고는 inode 가 어디 있는지 알 수 없다. 이 문서는 그 문제와 해법인 '''inode map''' 을 본다. ⭐⭐⭐
+
+== inode 가 흩어진다 (p.9) ==
+{def}p.9: "In typical file systems, inodes are stored in an inode table whose location is fixed in the disk. Easily retrieve an inode by using its inode number as an index for the table. However, in LFS, '''Inodes are scattered throughout the disk!'''"{/def}
+
+[[img:L23-09.png|p.9 — 위: 보통 파일 시스템은 inode table 이 고정 위치라 inode 1 번 칸을 바로 찾는다. 아래: LFS 의 I[k] 는 A1 에 있지만 다음엔 다른 곳에 있다|large]]
+
+그림 위쪽은 보통 파일 시스템이다. Boot Sector, Super Block, inode bitmap, data bitmap 다음에 inode table 이 고정 위치에 있다.[* 그림의 "Inode Bmap", "Data Bmap" 은 inode bitmap, data bitmap 이다. 이 문서의 imap(inode map)과 이름이 비슷하지만 전혀 다른 것이다.] inode 번호가 1 이면 table 의 1 번 칸으로 가면 된다. 20강에서 inode 번호에 inode 크기를 곱하고 table 시작 주소를 더해 sector 를 계산했던 것이 이것이다([[inode 주소 계산]]).
+
+그림 아래쪽이 LFS 다. I[k] 는 지금 A1 에 있다. 하지만 파일 k 를 한 번 더 고치면 새 I[k] 는 log 끝 어딘가에 쓰인다. inode 의 자리가 쓸 때마다 바뀌니 번호로 주소를 계산할 수 없다. 점선 상자 밑의 "The location of inode is not fixed and varies" 가 이 뜻이다.
+
+== 한 단계 건너가는 표: imap (p.10) ==
+{def}p.10: "Solution is through indirection '''Inode Map''' (imap). The imap points to the location of inodes in the disk."{/def}
+
+해법은 표를 하나 더 두는 것이다. '''inode map(imap)''' 은 inode 번호를 넣으면 그 inode 의 최신 디스크 주소를 돌려주는 표다. `map[k]:A1` 이라고 적혀 있으면 "inode k 는 지금 A1 에 있다" 는 뜻이다. inode 가 새 자리로 옮겨 갈 때마다 imap 의 그 칸만 고치면 된다.[* 컴퓨터 과학에서 이런 해법을 indirection 이라고 부른다. 15강 [[페이지 테이블]] 도 VPN 과 실제 frame 사이에 표를 끼워 넣는 indirection 이다. OSTEP 은 이 대목에서 "컴퓨터 과학의 모든 문제는 한 단계 더 간접적으로 만들면 풀린다" 는 오래된 격언을 인용한다.]
+
+=== imap 을 어디에 둘까: 1안, 고정 위치 ===
+{def}p.10: "Option #1: place the inode map at the fixed location in the disk. '''Long disk arm movement is unavoidable''' to update the imap!"{/def}
+
+[[img:L23-10.png|p.10 — imap 이 디스크 맨 앞 고정 위치에 있고, 새 D(A0)와 I[k](A1)는 멀리 log 끝에 있다|large]]
+
+제일 먼저 떠오르는 방법은 imap 을 디스크의 정해진 자리에 두는 것이다. 위 그림처럼 imap 은 왼쪽 끝 고정 위치에 있고, 새 D 와 I[k] 는 오른쪽 log 끝(A0, A1)에 있다. 문제는 inode 가 바뀔 때마다 imap 도 바뀐다는 것이다. 그러면 쓰기 한 번마다 head 가 log 끝과 imap 사이를 오가야 한다. 모든 쓰기를 순차로 만들자는 LFS 의 목표가 여기서 깨진다.
+
+{mini}
+# imap 의 한 칸은 무엇을 무엇으로 바꿔 주나?
+# imap 을 고정 위치에 두면 왜 느린가? 한 문장으로.
+{/mini}
+{answer}
+# '''inode 번호''' → 그 inode 의 '''최신 디스크 주소'''. 예: map[k]:A1.
+# inode 를 쓸 때마다 imap 도 고쳐야 해서, 쓰기마다 head 가 log 끝과 imap 사이를 '''멀리 오가야'''(long disk arm movement) 하기 때문이다.
+{/answer}
+
+=== 2안: imap 조각도 log 에 같이 쓴다 (p.11) ===
+{def}p.11: "Option #2: places the '''chunks''' of the inode map right next to where it is writing all of the other new information. The chunk of the inode map can be written together with data and inodes."{/def}
+
+[[img:L23-11.png|p.11 — D(A0), I[k](A1) 바로 뒤 A2 에 imap 조각을 쓴다. imap 의 map[k]:A1 이 I[k] 를, I[k] 의 blk[0]:A0 이 D 를 가리킨다|large]]
+
+LFS 가 고른 방법이다. imap 도 고정 위치에 두지 않고 다른 것처럼 log 끝에 쓴다. 단, imap 전체가 아니라 '''바뀐 부분이 든 조각(chunk)''' 만 쓴다. 위 그림에서 D 를 A0 에, I[k] 를 A1 에 쓰고, 바로 다음 A2 에 `map[k]:A1` 이 든 imap 조각을 쓴다. 세 블록이 한 번에 이어서 쓰이니 head 가 움직일 일이 없다. 교수님은 imap 조각을 segment 마다 하나씩 두니 imap 의 크기도 문제가 안 된다고 덧붙였다.[* 녹음 51:37~53:25. 그 앞(50:17~51:37)에서는 data 블록은 새 inode 가 가리키니 "inode 만 찾으면 data 는 저절로 찾는다" 고 했다. 그래서 찾아야 할 것은 inode 의 위치 하나다.]
+
+화살표를 거꾸로 따라가면 읽는 순서가 된다. imap 조각(A2)의 `map[k]:A1` → I[k](A1) 의 `blk[0]:A0` → D(A0).
+
+이제 새 문제가 생긴다. imap 조각도 log 여기저기에 흩어진다. 그럼 imap 조각은 어떻게 찾나? → [[checkpoint region]]
+
+{analogy}
+이사를 자주 다니는 친구들의 연락처를 생각해 보자. 친구 주소(inode 위치)가 계속 바뀌니 주소록(imap)이 필요하다. 주소록을 집 금고(고정 위치)에만 두면, 누가 이사할 때마다 집에 들러 고쳐야 한다. 대신 바뀐 쪽만 적은 쪽지를 그날 쓴 편지들과 같은 봉투에 넣어 보낸다(imap 조각을 segment 에 같이).
+{/analogy}
+
+{mini}
+# 파일 k 의 data 를 A0, inode 를 A1 에 썼다. 2안대로라면 A2 에 무엇을 쓰고, 그 안에 무엇이 적히나?
+# p.11 그림에서 D 를 찾기 위해 따라가는 화살표 순서를 쓰라.
+# 1안과 2안 중, 쓰기가 끝까지 순차로 남는 쪽은?
+{/mini}
+{answer}
+# '''imap 조각(chunk)''', 내용은 '''map[k]:A1'''.
+# imap 조각(A2) → I[k](A1) → D(A0).
+# '''2안'''. imap 조각을 data·inode 와 같이 log 끝에 이어서 쓴다.
+{/answer}
+
+== 시험 직전 체크 ==
+# 보통 FS: inode table 고정 → inode 번호로 주소 계산. LFS: inode 가 log 끝으로 계속 옮겨 다닌다.
+# imap: inode 번호 → 최신 inode 주소 (indirection).
+# 1안(고정 위치): 쓸 때마다 long disk arm movement. 2안(LFS): imap 조각을 data·inode 바로 옆에 같이 쓴다.
+# p.11: D(A0), I[k](A1, blk[0]:A0), imap(A2, map[k]:A1).
+
+== 관련 문서 ==
+* [[Log-structured File System]] (23강 허브) · [[segment 크기 계산]] (앞) · [[checkpoint region]] (다음)
+* [[inode 주소 계산]] (20강, 고정 inode table) · [[vsfs 디스크 배치]] · [[inode]]

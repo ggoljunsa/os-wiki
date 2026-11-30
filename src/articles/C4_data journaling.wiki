@@ -2,6 +2,8 @@ key: data journaling
 title: data journaling: 고치기 전에 저널에 먼저 적는다
 category: 22강 FSCK and Journaling
 ---
+{info}22강 슬라이드 기준으로 쓰고, 11/30 수업 녹음(11:45~24:20)의 설명을 더했다.{/info}
+
 22강 p.19~25 를 다룬다. [[fsck]] 가 너무 느려서 나온 두 번째 방법이다. crash 가 난 뒤에 디스크 전체를 뒤지는 대신, 고치기 '''전에''' 무엇을 할지 먼저 적어 둔다. 그 메모를 '''저널(journal)''' 이라 부른다.
 
 == write-ahead logging (p.20) ==
@@ -49,10 +51,31 @@ fsck 와 비교하면 차이가 분명하다. fsck 는 crash 뒤에 어디가 �
 
 TxB 와 TxE 에 같은 TID 를 넣는 이유는 나중에 짝을 맞추기 위해서다. 저널에는 transaction 이 여러 개 쌓이니, 어느 TxB 와 어느 TxE 가 한 묶음인지 알아야 한다.
 
+=== TxB · TxE 는 왜 중요한가 (수업) ===
+교수님은 TxB 와 TxE 표시를 "very important" 라고 했다. 표시가 없으면 crash 뒤에 저널을 봐도 어느 블록까지가 한 transaction 이고 어디까지 쓰였는지 알 수 없다. transaction 이라는 생각은 파일 시스템만의 것이 아니고 메모리 자료구조에서도 쓰인다고 덧붙였다.[* 녹음 15:43~17:38.]
+
+=== physical logging 과 logical logging (수업 질문) ===
+슬라이드는 블록 내용 전체를 저널에 쓰는 '''physical logging''' 만 다룬다. 교수님은 "그럼 '''logical logging''' 은 무엇일까?" 라고 물었다. 학생의 답이 정답이었다. 블록을 통째로 적는 대신 '''무슨 연산을 했는지'''(system call 같은 명령)만 기록하고, crash 뒤에 그 명령을 다시 실행(replay)해서 갱신을 되살리는 방식이다.
+
+비유로 게임 리플레이를 들었다.
+* '''physical logging''' 은 게임 화면을 동영상으로 녹화하는 것이다. 모든 장면이 그대로 남으니 확실하지만 용량이 크다.
+* '''logical logging''' 은 사용자의 입력만 기록하는 것이다. 같은 입력을 게임에 다시 넣으면 똑같은 리플레이가 나온다. 기록은 작지만 다시 실행해야 한다.[* 녹음 17:38~21:22. 슬라이드에 없는 내용이라 용어 정도로 알아 두면 된다.]
+
+{mini}
+# physical logging 과 logical logging 을 한 줄씩 구별하라.
+# 교수님의 게임 리플레이 비유에서 "입력만 기록하기" 는 어느 쪽인가?
+{/mini}
+{answer}
+# physical: 바뀐 '''블록 내용 전체'''를 저널에 쓴다(22강 방식). logical: '''어떤 연산(명령)''' 을 했는지만 적고 crash 뒤 replay 한다.
+# '''logical logging'''. 동영상 녹화가 physical.
+{/answer}
+
 == 저널에 쓴 다음: checkpoint (p.24~25) ==
 {def}p.24 Checkpoint: "Once this transaction is safely on disk, we are ready to overwrite the old structures in the file system. This process is called '''checkpointing'''. To checkpoint the file system, we issue the writes I[v2], B[v2], and Db to their disk locations."{/def}
 
 transaction 이 저널에 안전하게 다 쓰이면, 그때 비로소 제자리의 옛 자료구조를 덮어쓴다. inode table 의 inode 2 자리에 I[v2] 를, data bitmap 자리에 B[v2] 를, 블록 5 에 Db 를 쓴다. 이 과정이 '''checkpoint''' 다.
+
+{warn}11/30 수업 23:06 무렵 교수님은 "transaction 이 안전하다고 표시하는 것" 을 checkpointing 이라고 부르기도 했다. 시험에서는 슬라이드 정의를 쓴다. '''checkpoint = 최종 위치에 쓰기''', 표시(TxE 쓰기)는 '''commit''' 이다([[journal commit과 recovery]]).{/warn}
 
 결국 같은 블록을 '''두 번''' 쓴다. 한 번은 저널에, 한 번은 제자리에. 그 대가로 제자리에 쓰다가 crash 가 나도 저널에 사본이 남아 있다.
 
