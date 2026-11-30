@@ -1834,7 +1834,11 @@ body.bed #intro .ibody { font-size: 19px; }
   function startLesson(L, firstItem, noIntro) {
     if (!noIntro && hasIntro(L) && !L.cd.intro.seen[L.l.id]) return openIntro(L, 0, function () { startLesson(L, firstItem, true); });
     var un = G.sweep ? unseenOf(L) : [];
-    var items = un.length ? un.slice(0, 12) : D.pickLesson(L.items, L.cd.st, Date.now(), 12);
+    // 레슨을 중간에 나갔다 다시 들어오면, 직전에 틀리고 아직 못 맞힌 문항(12시간 안)을 먼저 다시 낸다 (2026-11-30)
+    var now0 = Date.now(), carry = un.length ? L.items.filter(function (it) {
+      var s = L.cd.st[it.id]; return s && s.n && s.w && !s.b && s.lw && now0 - s.lw < 12 * 60 * MIN;
+    }) : [];
+    var items = un.length ? carry.concat(un).slice(0, Math.max(12, carry.length + 5)) : D.pickLesson(L.items, L.cd.st, now0, 12);
     if (firstItem) items = [firstItem].concat(items.filter(function (x) { return x !== firstItem; })).slice(0, 12);
     startSession('lesson', items, { lessonId: L.l.id, cid: L.cd.id, title: L.l.title });
   }
