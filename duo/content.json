@@ -11047,7 +11047,7 @@
       {
        "id": "u20b-02",
        "type": "num",
-       "q": "디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 32 의 inodeRegion(바이트 offset)은?",
+       "q": "그림의 디스크에서 inode 32 의 inodeRegion(inode table 안에서의 바이트 offset)은?",
        "explain": "32 × 256 = 8192 (p.9).",
        "src": "20강 p.9 · 🎙 11/23 수업",
        "wiki": "inode 주소 계산",
@@ -11055,8 +11055,8 @@
        "tags": [
         "inode 계산"
        ],
-       "img": "duo/img/os20-p09-inode32.png",
-       "imgAlt": "p.9 inode 32 의 위치 계산 — 세 결과가 가려져 있다",
+       "img": "duo/img/os20-gen-u20b-04.png",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "explainImg": "duo/img/os20-p09-inode32-ans.png",
        "answer": 8192,
        "unit": "B",
@@ -11066,16 +11066,16 @@
       {
        "id": "u20b-03",
        "type": "num",
-       "q": "디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 32 가 있는 sector 번호는?",
-       "explain": "(12288 + 8192) / 512 = 20480 / 512 = 40. 주소로는 20KB (p.9).",
+       "q": "그림의 디스크에서 inode 32 가 있는 sector 번호는?",
+       "explain": "① inode table 시작 = block 3 × 4KB = 12,288 B ② table 안 위치 = 32 × 256 = 8,192 B ③ 디스크 맨 앞부터 = 12,288 + 8,192 = 20,480 B ④ sector = 20,480 ÷ 512 = **40** (나머지는 버림). 공식: (inode 시작 + inumber × inode 크기) ÷ sector 크기. 주소로는 20KB (20강 p.9).",
        "src": "20강 p.9 · 🎙 11/23 수업",
        "wiki": "inode 주소 계산",
        "prof": true,
        "tags": [
         "inode 계산"
        ],
-       "img": "duo/img/os20-p09-inode32.png",
-       "imgAlt": "p.9 inode 32 의 위치 계산 — 세 결과가 가려져 있다",
+       "img": "duo/img/os20-gen-u20b-04.png",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "explainImg": "duo/img/os20-p09-inode32-ans.png",
        "answer": 40,
        "tol": 0,
@@ -11084,7 +11084,7 @@
       {
        "id": "u20b-04",
        "type": "num",
-       "q": "디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 0 이 있는 sector 번호는?",
+       "q": "그림의 디스크에서 inode 0 이 있는 sector 번호는?",
        "explain": "(12288 + 0) / 512 = 24. inode table 의 첫 sector.",
        "src": "20강 p.9 규칙 적용",
        "wiki": "inode 주소 계산",
@@ -11094,13 +11094,13 @@
        "answer": 24,
        "tol": 0,
        "img": "duo/img/os20-gen-u20b-04.png",
-       "imgAlt": "64블록 디스크: block 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB~), 이후 data",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "introCard": 0
       },
       {
        "id": "u20b-05",
        "type": "num",
-       "q": "디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 20 이 있는 sector 번호는?",
+       "q": "그림의 디스크에서 inode 20 이 있는 sector 번호는?",
        "explain": "20 × 256 = 5120, (12288 + 5120) / 512 = 17408 / 512 = 34.",
        "src": "20강 p.9 규칙 적용",
        "wiki": "inode 주소 계산",
@@ -11110,13 +11110,13 @@
        "answer": 34,
        "tol": 0,
        "img": "duo/img/os20-gen-u20b-04.png",
-       "imgAlt": "64블록 디스크: block 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB~), 이후 data",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "introCard": 0
       },
       {
        "id": "u20b-06",
        "type": "num",
-       "q": "디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 15 가 있는 sector 번호는? (나머지는 버림)",
+       "q": "그림의 디스크에서 inode 15 가 있는 sector 번호는? (나머지는 버림)",
        "explain": "15 × 256 = 3840, (12288 + 3840) / 512 = 31.5 → sector 31 의 뒤쪽 절반. sector 하나에 inode 2개.",
        "src": "20강 p.9 규칙 적용 · 🎙 11/23 수업",
        "wiki": "inode 주소 계산",
@@ -11128,14 +11128,14 @@
        "answer": 31,
        "tol": 0,
        "img": "duo/img/os20-gen-u20b-04.png",
-       "imgAlt": "64블록 디스크: block 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB~), 이후 data",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "introCard": 0
       },
       {
        "id": "u20b-07",
        "type": "num",
-       "q": "디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 50 이 들어 있는 block 번호는?",
-       "explain": "block 하나에 16개 → 50 / 16 = 3 (몫), inode table 시작 block 3 + 3 = 6.",
+       "q": "그림의 디스크에서 inode 50 이 들어 있는 block 번호는?",
+       "explain": "block 은 4KB 단위로 센다: (12,288 + 50 × 256) ÷ 4,096 = 25,088 ÷ 4,096 = 6.1 → **block 6**. 다른 셈: block 하나에 inode 4096/256 = 16개 → 50 ÷ 16 = 3 (몫) → 시작 block 3 + 3 = 6.",
        "src": "20강 p.5, p.9 규칙 적용 · 🎙 11/23 수업",
        "wiki": "inode 주소 계산",
        "prof": true,
@@ -11146,13 +11146,13 @@
        "answer": 6,
        "tol": 0,
        "img": "duo/img/os20-gen-u20b-04.png",
-       "imgAlt": "64블록 디스크: block 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB~), 이후 data",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "introCard": 0
       },
       {
        "id": "u20b-08",
        "type": "num",
-       "q": "디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 79(마지막 inode)가 있는 sector 번호는?",
+       "q": "그림의 디스크에서 inode 79(마지막 inode)가 있는 sector 번호는?",
        "explain": "79 × 256 = 20224, (12288 + 20224) / 512 = 63.5 → sector 63. block 7 의 마지막 sector 다.",
        "src": "20강 p.9 규칙 적용",
        "wiki": "inode 주소 계산",
@@ -11163,7 +11163,7 @@
        "answer": 63,
        "tol": 0,
        "img": "duo/img/os20-gen-u20b-04.png",
-       "imgAlt": "64블록 디스크: block 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB~), 이후 data",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "introCard": 0
       },
       {
@@ -11244,7 +11244,7 @@
       {
        "id": "u20b-14",
        "type": "num",
-       "q": "[규칙 적용] 디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 45 가 있는 sector 번호는? (나머지는 버림)",
+       "q": "[규칙 적용] 그림의 디스크에서 inode 45 가 있는 sector 번호는? (나머지는 버림)",
        "explain": "45 × 256 = 11520, (12288 + 11520) / 512 = 23808 / 512 = 46.5 → sector 46 의 뒤쪽 절반. p.9 의 세 단계(inodeRegion → + inodeStartAddr → / sectorSize)를 그대로 따른다.",
        "src": "20강 p.9 규칙 적용",
        "wiki": "inode 주소 계산",
@@ -11255,13 +11255,13 @@
        "answer": 46,
        "tol": 0,
        "img": "duo/img/os20-gen-u20b-04.png",
-       "imgAlt": "64블록 디스크: block 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB~), 이후 data",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "introCard": 0
       },
       {
        "id": "u20b-15",
        "type": "num",
-       "q": "[규칙 적용] 디스크 64블록(4KB), 0 = superblock, 1 = inode bitmap, 2 = data bitmap, 3~7 = inode table(시작 12KB), inode 256B, sector 512B. inode 45 는 몇 번 block(4KB)에 있는가?",
+       "q": "[규칙 적용] 그림의 디스크에서 inode 45 는 몇 번 block(4KB)에 있는가?",
        "explain": "block 하나에 inode 16개. 45 / 16 = 2 (몫) → inode table 의 세 번째 block(iblock 2) = 디스크 block 3 + 2 = 5. 바이트로 보면 (12288 + 11520) / 4096 = 5.8 → 5.",
        "src": "20강 p.5, p.9 규칙 적용",
        "wiki": "inode 주소 계산",
@@ -11272,7 +11272,7 @@
        "answer": 5,
        "tol": 0,
        "img": "duo/img/os20-gen-u20b-04.png",
-       "imgAlt": "64블록 디스크: block 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB~), 이후 data",
+       "imgAlt": "디스크 64블록: 0 superblock, 1 inode bitmap, 2 data bitmap, 3~7 inode table(12KB 에서 시작), 8~63 data. block 4KB, inode 256B, sector 512B",
        "introCard": 0
       }
      ],
