@@ -2,7 +2,7 @@ key: Log-structured File System
 title: Log-structured File System (23강)
 category: 23강 Log-structured File Systems, 핵심
 ---
-{info}23강 슬라이드 `23-LFS.pdf`(25쪽)와 11/30(월) 수업 녹음으로 썼다. 11/30 수업은 앞 38분 동안 22강 p.13~37 을 끝내고 38:15 부터 23강 p.2~21 까지 갔다. '''crash recovery(p.21~23)는 12/2(수) 퀴즈 뒤로 미뤘다.''' 그래서 [[LFS crash recovery]] 는 아직 슬라이드 기준이다. 교재는 [[OSTEP]] 43장 "Log-structured File Systems" 다.{/info}
+{info}23강 슬라이드 `23-LFS.pdf`(25쪽)와 11/30(월) 수업 녹음으로 썼다. 11/30 수업은 앞 38분 동안 22강 p.13~37 을 끝내고 38:15 부터 23강 p.2~21 까지 갔다. crash recovery(p.21~23)는 '''12/2(수) 퀴즈 뒤 6분'''에 마저 했고(녹음 `운체 261202_171253`), 그것으로 23강과 학기 강의가 끝났다 — [[LFS crash recovery]] 에 12/2 수업 기록이 있다. 교재는 [[OSTEP]] 43장 "Log-structured File Systems" 다.{/info}
 
 [[FSCK와 Journaling|22강]] 은 제자리에 덮어쓰는 파일 시스템이 crash 를 어떻게 견디는지 봤다. 저널에 한 번, 제자리에 한 번, 같은 블록을 두 번 썼다. 23강은 발상을 뒤집는다. '''아예 제자리에 덮어쓰지 않으면 어떨까?''' 디스크 전체를 하나의 긴 log 로 보고, 무엇을 고치든 log 끝에 새로 이어 붙이는 것이다. 이게 '''Log-structured File System(LFS)''' 이다.[* 1991년 Berkeley 의 Mendel Rosenblum 과 John Ousterhout 가 Sprite 운영체제용으로 만들었다. 논문 제목은 "The Design and Implementation of a Log-Structured File System" 이다.]
 
@@ -149,6 +149,7 @@ LFS 는 모든 쓰기를 log 끝에 붙인다. data 블록도, inode 도, 디렉
 
 === 공지 ===
 * '''12/2(수) 퀴즈'''가 있다(71:07~71:53, "we have the quiz on Wednesday"). 원래 퀴즈 전에 23강을 끝내려 했지만 시간이 지나서, '''LFS crash recovery 는 수요일 퀴즈 뒤에''' 설명한다.
+* '''12/2 (퀴즈 3 뒤)''': p.21~23 crash recovery 를 6분 동안 마치고 "this is the end of the lecture 23 … '''the last class before the final exam'''" — 일찍 끝내고 질문 시간. 교수 강조는 [[LFS crash recovery]] 의 「12/2 수업에서」 절: 제자리 갱신이 실패하면 옛 판·새 판이 둘 다 망가진다 → 유효한 사본 유지(CR 두 개), head·tail timestamp 짝, 쓰다 만 segment 는 버림, roll forward 는 segment timestamp 로 유효성 확인하며 invalid 까지.
 * p.8 "R_effecitve", p.19 "memory memory" 같은 오타는 언급하지 않았다.[* 교수님은 4 KB(page 단위)로 쓰면 성능이 "80% 또는 그 이하로" 줄어든다고 말했다. 슬라이드 식으로 실제 계산하면 4 KB 의 $R_{effective}$ 는 peak 의 약 0.4% 다([[segment 크기 계산]]). 말로 한 숫자보다 훨씬 나쁘다.]
 
 == 슬라이드 메모 ==
@@ -163,7 +164,7 @@ LFS 는 모든 쓰기를 log 끝에 붙인다. data 블록도, inode 도, 디렉
 {/warn}
 
 == 시험에 나온다면 ==
-{info}위 교수 강조 다섯 가지 외에, 중간고사 형식(객관식 + full term + 규칙 주고 손으로 돌리기)에 맞춰 보면 이렇다. crash recovery(p.21~23)는 12/2 수업 뒤에 보강한다.
+{info}위 교수 강조 다섯 가지 외에, 중간고사 형식(객관식 + full term + 규칙 주고 손으로 돌리기)에 맞춰 보면 이렇다. crash recovery(p.21~23)는 12/2 수업 내용([[LFS crash recovery]])까지 반영했다.
 * 계산: $D = \frac{F}{1-F} \times R_{peak} \times T_{position}$ 에 숫자 넣기, $R_{effective}$ 구하기([[segment 크기 계산]]). 21강 [[large-file exception]] 의 chunk 계산과 같은 식이다.
 * 손으로 돌리기: 쓰기 순서를 주고 A0, A1, … 에 무엇이 가는지, CR·imap 이 무엇을 가리키는지, 어느 블록이 garbage 인지([[LFS garbage collection]]). SS 를 주고 live/dead 판정([[segment summary와 liveness]]).
 * 용어: segment, write buffer, inode map, checkpoint region, segment summary block, roll forward, hot/cold segment.
@@ -180,6 +181,7 @@ LFS 는 모든 쓰기를 log 끝에 붙인다. data 블록도, inode 도, 디렉
 # SS: segment 머리, data 블록마다 (inode #, offset). 최신 inode 가 그 주소를 가리키면 live.
 # journal 은 circular queue 로 차례로 버리지만 LFS 는 stale 이 무작위 위치 → GC. 시점은 hybrid, cold 먼저·hot 나중.
 # CR 은 둘, 번갈아. 머리·끝 timestamp 가 같은 최신 CR 을 쓴다. 그 뒤는 roll forward.
+# (12/2) 제자리 갱신이 실패하면 옛 판·새 판 둘 다 망가진다 → 유효한 사본을 남긴다. 쓰다 만 segment 는 버린다. roll forward 는 segment timestamp 로 유효성을 보며 invalid segment 까지 따라간 뒤 CR 갱신.
 
 == 관련 문서 ==
 * [[기말고사]] · [[FSCK와 Journaling]] (22강, 이전) · [[Fast File System]] (21강) · [[파일 시스템 구현]] (20강)
