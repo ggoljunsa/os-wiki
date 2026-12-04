@@ -21,12 +21,13 @@
        "type": "sa",
        "q": "What is the abstraction of physical memory that a running program sees, containing its code, heap and stack? Hint: 2 words, starts with a s.",
        "explain": "프로세스가 보는 메모리 그림(code·heap·stack).",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.16",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "address space",
+       "explainImg": "duo/img/osv13-p16.jpg",
        "introCard": 0
       },
       {
@@ -34,12 +35,13 @@
        "type": "sa",
        "q": "Programs tend to use data and instructions with addresses near or equal to those they have used recently. What is this principle called? Hint: 3 words, starts with p o l.",
        "explain": "temporal + spatial locality. 메모리 계층이 통하는 이유.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.8",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "principle of locality",
+       "explainImg": "duo/img/osv13-p8.jpg",
        "introCard": 0
       },
       {
@@ -47,12 +49,13 @@
        "type": "sa",
        "q": "Which virtual memory design goal says that the program should not be aware of the fact that memory is virtualized? Hint: 1 word, starts with t.",
        "explain": "VM 설계 목표 셋: transparency · efficiency · protection.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.27",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "transparency",
+       "explainImg": "duo/img/osv13-p27.jpg",
        "introCard": 0
       },
       {
@@ -60,12 +63,13 @@
        "type": "sa",
        "q": "Which virtual memory design goal ensures that a process cannot access or affect the memory of another process or of the OS? Hint: 1 word, starts with p.",
        "explain": "isolation 이라고도 설명. 목표 셋 중 하나.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.27",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "protection",
+       "explainImg": "duo/img/osv13-p27.jpg",
        "introCard": 0
       },
       {
@@ -73,12 +77,13 @@
        "type": "sa",
        "q": "What is the CPU hardware that translates virtual addresses into physical addresses at run time? Hint: 3 words, starts with m m u.",
        "explain": "base·bounds 레지스터나 TLB 가 들어 있는 곳. 약어 MMU 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.38",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "Memory Management Unit",
+       "explainImg": "duo/img/osv13-p38.jpg",
        "introCard": 0
       },
       {
@@ -86,12 +91,13 @@
        "type": "sa",
        "q": "What is the general term for the process of mapping virtual addresses to physical addresses? Hint: 2 words, starts with a t.",
        "explain": "모든 load/store/fetch 마다 일어난다.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.26",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "address translation",
+       "explainImg": "duo/img/osv13-p26.jpg",
        "introCard": 0
       },
       {
@@ -99,12 +105,13 @@
        "type": "sa",
        "q": "What is the technique that places an address space anywhere in physical memory at run time by adding a base register to every virtual address and checking it against a bounds register? Hint: 2 words, starts with d r.",
        "explain": "= base and bounds. 실행 중에도 옮길 수 있다.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.40",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "dynamic relocation",
+       "explainImg": "duo/img/osv13-p40.jpg",
        "introCard": 0
       },
       {
@@ -112,12 +119,13 @@
        "type": "sa",
        "q": "Which CPU register holds the start physical address where the program is loaded, and is added to every virtual address? Hint: 2 words, starts with b r.",
        "explain": "physical = virtual + base.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.40",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "base register",
+       "explainImg": "duo/img/osv13-p40.jpg",
        "introCard": 0
       },
       {
@@ -125,12 +133,13 @@
        "type": "sa",
        "q": "Which CPU register holds the size of the address space so that the hardware can check whether a virtual address is legal? Hint: 2 words, starts with b r.",
        "explain": "limit register 라고도 한다. 넘으면 exception.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.40",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "bounds register",
+       "explainImg": "duo/img/osv13-p40.jpg",
        "introCard": 0
       },
       {
@@ -138,12 +147,13 @@
        "type": "sa",
        "q": "What is the OS data structure that lists the ranges of physical memory that are not in use? Hint: 2 words, starts with f l.",
        "explain": "새 프로세스 자리를 찾을 때 본다.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.51",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "free list",
+       "explainImg": "duo/img/osv13-p51.jpg",
        "introCard": 0
       },
       {
@@ -151,12 +161,13 @@
        "type": "sa",
        "q": "On a context switch, in which per-process data structure does the OS save and restore the base and bounds values? Hint: 3 words, starts with p c b.",
        "explain": "base/bounds 는 CPU 에 한 쌍뿐이라 프로세스마다 저장. 약어 PCB 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "13강 · Vocabulary 모음집",
+       "src": "13강 · Vocabulary 모음집 · 슬라이드 p.54",
        "wiki": "가상 메모리",
        "tags": [
         "vocab"
        ],
        "answer": "process control block",
+       "explainImg": "duo/img/osv13-p54.jpg",
        "introCard": 0
       }
      ],
@@ -176,12 +187,13 @@
        "type": "sa",
        "q": "What is the approach that keeps a separate base and bounds pair for each logical segment (code, heap, stack) of the address space? Hint: 1 word, starts with s.",
        "explain": "빈 공간을 물리 메모리에 안 올려도 된다.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.5",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "segmentation",
+       "explainImg": "duo/img/osv14-p5.jpg",
        "introCard": 0
       },
       {
@@ -189,12 +201,13 @@
        "type": "sa",
        "q": "What is the name of the error raised when a process accesses an illegal address outside its segments? Hint: 2 words, starts with s f.",
        "explain": "segfault. bounds 를 넘으면 OS 로 trap.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.9",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "segmentation fault",
+       "explainImg": "duo/img/osv14-p9.jpg",
        "introCard": 0
       },
       {
@@ -202,12 +215,13 @@
        "type": "sa",
        "q": "In segment translation, what is the approach that uses the top few bits of the virtual address to select the segment? Hint: write the 1-word adjective.",
        "explain": "explicit approach. 반대는 implicit(주소가 어떻게 만들어졌나로 판단).",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.7",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "explicit",
+       "explainImg": "duo/img/osv14-p7.jpg",
        "introCard": 0
       },
       {
@@ -215,12 +229,16 @@
        "type": "sa",
        "q": "Which per-segment bits indicate whether a segment can be read, written, or executed, enabling code sharing between processes? Hint: 2 words, starts with p b.",
        "explain": "code 는 Read-Execute 로 두고 여러 프로세스가 공유.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.13",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "protection bits",
+       "alts": [
+        "protection bit"
+       ],
+       "explainImg": "duo/img/osv14-p13.jpg",
        "introCard": 0
       },
       {
@@ -228,12 +246,13 @@
        "type": "sa",
        "q": "What is the term for space wasted inside an allocated unit because the unit is larger than what was requested? Hint: 2 words, starts with i f.",
        "explain": "고정 크기 할당에서 생긴다(paging).",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.3",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "internal fragmentation",
+       "explainImg": "duo/img/osv14-p3.jpg",
        "introCard": 0
       },
       {
@@ -241,12 +260,13 @@
        "type": "sa",
        "q": "What is the term for little holes of free space in physical memory that make it difficult to allocate new segments? Hint: 2 words, starts with e f.",
        "explain": "가변 크기 할당(segmentation)의 문제.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.16",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "external fragmentation",
+       "explainImg": "duo/img/osv14-p16.jpg",
        "introCard": 0
       },
       {
@@ -254,12 +274,13 @@
        "type": "sa",
        "q": "What is the technique of moving existing segments so that they are contiguous, merging the free holes into one large free region? Hint: 1 word, starts with c.",
        "explain": "복사 비용이 크고 실행을 멈춰야 한다.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.16",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "compaction",
+       "explainImg": "duo/img/osv14-p16.jpg",
        "introCard": 0
       },
       {
@@ -267,12 +288,13 @@
        "type": "sa",
        "q": "When a request is smaller than a free chunk, the allocator cuts the chunk into two and returns the first. What is this operation? Hint: 1 word, starts with s.",
        "explain": "나머지 조각은 free list 에 남는다.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.22",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "splitting",
+       "explainImg": "duo/img/osv14-p22.jpg",
        "introCard": 0
       },
       {
@@ -280,12 +302,13 @@
        "type": "sa",
        "q": "What is the operation that merges a returning free chunk with neighbouring free chunks into a single large free chunk? Hint: 1 word, starts with c.",
        "explain": "free 할 때 주소가 붙은 조각끼리 합친다.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.25",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "coalescing",
+       "explainImg": "duo/img/osv14-p25.jpg",
        "introCard": 0
       },
       {
@@ -293,12 +316,13 @@
        "type": "sa",
        "q": "Which allocation strategy searches the whole free list and returns the smallest chunk that is big enough? Hint: 2 words, starts with b f.",
        "explain": "남는 조각이 작아 버려지기 쉽다.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.37",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "best fit",
+       "explainImg": "duo/img/osv14-p37.jpg",
        "introCard": 0
       },
       {
@@ -306,12 +330,13 @@
        "type": "sa",
        "q": "Which allocation strategy returns the largest free chunk and keeps the remainder on the free list? Hint: 2 words, starts with w f.",
        "explain": "큰 조각을 남기려는 의도지만 전체 탐색 필요.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.37",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "worst fit",
+       "explainImg": "duo/img/osv14-p37.jpg",
        "introCard": 0
       },
       {
@@ -319,12 +344,13 @@
        "type": "sa",
        "q": "Which allocation strategy returns the first chunk that is big enough? Hint: 2 words, starts with f f.",
        "explain": "빠르지만 list 앞쪽에 작은 조각이 쌓인다.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.38",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "first fit",
+       "explainImg": "duo/img/osv14-p38.jpg",
        "introCard": 0
       },
       {
@@ -332,12 +358,13 @@
        "type": "sa",
        "q": "Which allocation strategy is like first fit but starts searching from where the last search ended instead of the beginning of the list? Hint: 2 words, starts with n f.",
        "explain": "탐색 위치를 기억해 앞쪽 쏠림을 줄인다.",
-       "src": "14강 · Vocabulary 모음집",
+       "src": "14강 · Vocabulary 모음집 · 슬라이드 p.38",
        "wiki": "세그멘테이션",
        "tags": [
         "vocab"
        ],
        "answer": "next fit",
+       "explainImg": "duo/img/osv14-p38.jpg",
        "introCard": 0
       }
      ],
@@ -357,12 +384,13 @@
        "type": "sa",
        "q": "What is the approach that splits the address space into fixed-sized units, avoiding external fragmentation? Hint: 1 word, starts with p.",
        "explain": "고정 크기라 external fragmentation 이 없다.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.10",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "paging",
+       "explainImg": "duo/img/osv15-p10.jpg",
        "introCard": 0
       },
       {
@@ -370,12 +398,13 @@
        "type": "sa",
        "q": "Physical memory is split into fixed-sized slots that each hold one virtual page. What is one slot called? Hint: 2 words, starts with p f.",
        "explain": "page 와 같은 크기.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.12",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "page frame",
+       "explainImg": "duo/img/osv15-p12.jpg",
        "introCard": 0
       },
       {
@@ -383,12 +412,13 @@
        "type": "sa",
        "q": "What does VPN stand for? It selects the page and is the upper part of a virtual address.",
        "explain": "VA = VPN | offset. PTE 로 PFN 을 얻는다. 약어 VPN 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.13",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "virtual page number",
+       "explainImg": "duo/img/osv15-p13.jpg",
        "introCard": 0
       },
       {
@@ -396,12 +426,13 @@
        "type": "sa",
        "q": "What does PFN stand for? It is what the page table maps a virtual page to.",
        "explain": "OSTEP 은 physical frame number 라고도 쓴다. PA = PFN | offset. 약어 PFN 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.14",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "page frame number",
+       "explainImg": "duo/img/osv15-p14.jpg",
        "introCard": 0
       },
       {
@@ -409,12 +440,13 @@
        "type": "sa",
        "q": "What is the per-process data structure that stores the address translation for every virtual page? Hint: 2 words, starts with p t.",
        "explain": "메모리에 있다(너무 커서 MMU 에 못 둔다).",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.15",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "page table",
+       "explainImg": "duo/img/osv15-p15.jpg",
        "introCard": 0
       },
       {
@@ -422,12 +454,13 @@
        "type": "sa",
        "q": "What is the simplest page table, an array indexed by the VPN? Hint: 3 words, starts with l p t.",
        "explain": "VPN 마다 PTE 하나. 크다.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.15",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "linear page table",
+       "explainImg": "duo/img/osv15-p15.jpg",
        "introCard": 0
       },
       {
@@ -435,12 +468,13 @@
        "type": "sa",
        "q": "Which PTE flag indicates whether the page has been modified since it was brought into memory? Hint: 2 words, starts with d b.",
        "explain": "쫓아낼 때 디스크에 다시 써야 하는지.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.21",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "dirty bit",
+       "explainImg": "duo/img/osv15-p21.jpg",
        "introCard": 0
       },
       {
@@ -448,12 +482,13 @@
        "type": "sa",
        "q": "Which PTE flag indicates that a page has been accessed, and is used by replacement policies? Hint: 2 words, starts with r b.",
        "explain": "accessed bit / use bit 라고도 한다.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.21",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "reference bit",
+       "explainImg": "duo/img/osv15-p21.jpg",
        "introCard": 0
       },
       {
@@ -461,12 +496,13 @@
        "type": "sa",
        "q": "What does TLB stand for? It is a hardware cache of popular virtual-to-physical translations inside the MMU.",
        "explain": "hit 면 page table 접근 없이 번역. 약어 TLB 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.32",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "Translation Lookaside Buffer",
+       "explainImg": "duo/img/osv15-p32.jpg",
        "introCard": 0
       },
       {
@@ -474,7 +510,7 @@
        "type": "sa",
        "q": "Which register points to the start of the current process's page table (for example, CR3 on x86)? Hint: 3 words, starts with p b r.",
        "explain": "context switch 때 바뀐다. 약어 PTBR 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.40",
        "wiki": "페이징",
        "tags": [
         "vocab"
@@ -483,6 +519,7 @@
        "alts": [
         "page table base register"
        ],
+       "explainImg": "duo/img/osv15-p40.jpg",
        "introCard": 0
       },
       {
@@ -490,12 +527,13 @@
        "type": "sa",
        "q": "What does ASID stand for? It is a field in each TLB entry that lets entries from different processes share the TLB.",
        "explain": "flush 없이 context switch 가능. 약어 ASID 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.49",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "address space identifier",
+       "explainImg": "duo/img/osv15-p49.jpg",
        "introCard": 0
       },
       {
@@ -503,12 +541,13 @@
        "type": "sa",
        "q": "On a context switch, what is the operation that sets all TLB valid bits to 0 so the next process cannot use stale translations? Hint: 1 word, starts with f.",
        "explain": "간단하지만 switch 마다 miss 가 쏟아진다.",
-       "src": "15강 · Vocabulary 모음집",
+       "src": "15강 · Vocabulary 모음집 · 슬라이드 p.48",
        "wiki": "페이징",
        "tags": [
         "vocab"
        ],
        "answer": "flush",
+       "explainImg": "duo/img/osv15-p48.jpg",
        "introCard": 0
       }
      ],
@@ -528,12 +567,13 @@
        "type": "sa",
        "q": "What is the approach that combines segmentation and paging by keeping one page table per logical segment instead of one for the whole address space? Hint: 2 words, starts with h a.",
        "explain": "segment 의 base 가 그 segment page table 을 가리킨다.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.12",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "hybrid approach",
+       "explainImg": "duo/img/osv16-p12.jpg",
        "introCard": 0
       },
       {
@@ -541,12 +581,13 @@
        "type": "sa",
        "q": "What is the page table structure that chops the linear page table into page-sized units and allocates only the units that contain valid entries? Hint: 3 words, starts with m p t.",
        "explain": "빈 부분의 page table 을 안 만든다.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.18",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "multi-level page table",
+       "explainImg": "duo/img/osv16-p18.jpg",
        "introCard": 0
       },
       {
@@ -554,12 +595,13 @@
        "type": "sa",
        "q": "In a two-level page table, what structure tracks whether each page of the page table is valid and where it is? Hint: 2 words, starts with p d.",
        "explain": "PDE 배열. 첫 단계.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.19",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "page directory",
+       "explainImg": "duo/img/osv16-p19.jpg",
        "introCard": 0
       },
       {
@@ -567,12 +609,13 @@
        "type": "sa",
        "q": "What does PDBR stand for? It holds the physical address of the page directory.",
        "explain": "다단계에서 PTBR 역할. 약어 PDBR 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.19",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "page directory base register",
+       "explainImg": "duo/img/osv16-p19.jpg",
        "introCard": 0
       },
       {
@@ -580,12 +623,13 @@
        "type": "sa",
        "q": "What is the page table that keeps a single table with one entry for each physical page, recording which process and virtual page uses it? Hint: 3 words, starts with i p t.",
        "explain": "검색이 느려 hash table 을 함께 쓴다.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.32",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "inverted page table",
+       "explainImg": "duo/img/osv16-p32.jpg",
        "introCard": 0
       },
       {
@@ -593,12 +637,13 @@
        "type": "sa",
        "q": "What is the term for a page much larger than the base 4KB page (for example 2MB), which reduces TLB misses? Hint: 2 words, starts with h p.",
        "explain": "TLB 한 entry 가 넓은 범위를 덮는다.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.39",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "huge page",
+       "explainImg": "duo/img/osv16-p39.jpg",
        "introCard": 0
       },
       {
@@ -606,12 +651,13 @@
        "type": "sa",
        "q": "What is the Linux kernel feature that automatically manages huge pages without application changes? Hint: 3 words, starts with t h p.",
        "explain": "promotion / demotion 을 커널이 한다. 약어 THP 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.40",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "Transparent Huge Page",
+       "explainImg": "duo/img/osv16-p40.jpg",
        "introCard": 0
       },
       {
@@ -619,12 +665,13 @@
        "type": "sa",
        "q": "In THP, what is the operation that merges small pages into a huge page? Hint: 1 word, starts with p.",
        "explain": "반대는 demotion.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.41",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "promotion",
+       "explainImg": "duo/img/osv16-p41.jpg",
        "introCard": 0
       },
       {
@@ -632,12 +679,13 @@
        "type": "sa",
        "q": "In THP, what is the operation that splits a huge page back into small pages, for example to free unused parts? Hint: 1 word, starts with d.",
        "explain": "memory bloat 를 줄인다.",
-       "src": "16강 · Vocabulary 모음집",
+       "src": "16강 · Vocabulary 모음집 · 슬라이드 p.44",
        "wiki": "고급 페이지 테이블",
        "tags": [
         "vocab"
        ],
        "answer": "demotion",
+       "explainImg": "duo/img/osv16-p44.jpg",
        "introCard": 0
       }
      ],
@@ -657,12 +705,13 @@
        "type": "sa",
        "q": "What is the space reserved on the disk for moving pages back and forth between memory and disk? Hint: 2 words, starts with s s.",
        "explain": "물리 메모리보다 큰 address space 를 지원.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.15",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "swap space",
+       "explainImg": "duo/img/osv17-p15.jpg",
        "introCard": 0
       },
       {
@@ -670,12 +719,13 @@
        "type": "sa",
        "q": "Which PTE bit tells whether the page is in physical memory or swapped out to disk? Hint: 2 words, starts with p b.",
        "explain": "0 이면 page fault.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.51",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "present bit",
+       "explainImg": "duo/img/osv17-p51.jpg",
        "introCard": 0
       },
       {
@@ -683,12 +733,13 @@
        "type": "sa",
        "q": "What is the exception raised when a process accesses a page that is not present in physical memory? Hint: 2 words, starts with p f.",
        "explain": "OS 의 page fault handler 가 디스크에서 읽어 온다.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.18",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "page fault",
+       "explainImg": "duo/img/osv17-p18.jpg",
        "introCard": 0
       },
       {
@@ -696,12 +747,13 @@
        "type": "sa",
        "q": "What is the policy that brings a page into memory only when it is accessed? Hint: 2 words, starts with d p.",
        "explain": "lazy. 반대 전략은 prefetching.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.52",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "demand paging",
+       "explainImg": "duo/img/osv17-p52.jpg",
        "introCard": 0
       },
       {
@@ -709,12 +761,13 @@
        "type": "sa",
        "q": "What does EAT stand for? It is the average memory access time once page faults are accounted for.",
        "explain": "EAT = (1−p)·mem + p·fault 처리 시간. 약어 EAT 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.25",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "effective access time",
+       "explainImg": "duo/img/osv17-p25.jpg",
        "introCard": 0
       },
       {
@@ -722,12 +775,13 @@
        "type": "sa",
        "q": "At any point in time, programs tend to access a set of active virtual pages. What is this set called? Hint: 2 words, starts with w s.",
        "explain": "이게 메모리에 안 들어가면 thrashing.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.27",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "working set",
+       "explainImg": "duo/img/osv17-p27.jpg",
        "introCard": 0
       },
       {
@@ -735,12 +789,13 @@
        "type": "sa",
        "q": "What is the performance meltdown in which pages are swapped in and out continuously because memory is oversubscribed? Hint: 1 word, starts with t.",
        "explain": "대책: admission control, 프로세스 kill.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.27",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "thrashing",
+       "explainImg": "duo/img/osv17-p27.jpg",
        "introCard": 0
       },
       {
@@ -748,12 +803,13 @@
        "type": "sa",
        "q": "What is the background thread that evicts pages when fewer than the low watermark pages are free, until the high watermark is reached? Hint: 2 words, starts with s d.",
        "explain": "page daemon 이라고도 한다.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.28",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "swap daemon",
+       "explainImg": "duo/img/osv17-p28.jpg",
        "introCard": 0
       },
       {
@@ -761,12 +817,13 @@
        "type": "sa",
        "q": "What is the miss that occurs on the first access to a page, which no policy can avoid? Hint: 2 words, starts with c m.",
        "explain": "cold-start miss 라고도 한다.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.27",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "compulsory miss",
+       "explainImg": "duo/img/osv17-p27.jpg",
        "introCard": 0
       },
       {
@@ -774,7 +831,7 @@
        "type": "sa",
        "q": "What is the anomaly in which increasing the number of page frames increases the number of misses under FIFO? Hint: 2 words, starts with b a.",
        "explain": "LRU·OPT 같은 stack property 정책에는 없다.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.35",
        "wiki": "스와핑",
        "tags": [
         "vocab"
@@ -784,6 +841,7 @@
         "Belady anomaly",
         "Beladys anomaly"
        ],
+       "explainImg": "duo/img/osv17-p35.jpg",
        "introCard": 0
       },
       {
@@ -791,12 +849,13 @@
        "type": "sa",
        "q": "Which replacement policy evicts the page that will be accessed furthest in the future? Hint: 2 words, starts with o r.",
        "explain": "MIN. 비교 기준일 뿐 구현 불가.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.31",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "optimal replacement",
+       "explainImg": "duo/img/osv17-p31.jpg",
        "introCard": 0
       },
       {
@@ -804,12 +863,13 @@
        "type": "sa",
        "q": "What does LRU stand for? It evicts the page that has not been used for the longest time.",
        "explain": "정확히 구현하려면 비싸 Clock 으로 근사. 약어 LRU 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.38",
        "wiki": "스와핑",
        "tags": [
         "vocab"
        ],
        "answer": "least recently used",
+       "explainImg": "duo/img/osv17-p38.jpg",
        "introCard": 0
       },
       {
@@ -817,7 +877,7 @@
        "type": "sa",
        "q": "Which LRU-approximation policy scans pages in a circle, clearing use bits and evicting the first page whose use bit is 0? Hint: 2 words, starts with c a.",
        "explain": "dirty bit 까지 보면 clean page 우선.",
-       "src": "17강 · Vocabulary 모음집",
+       "src": "17강 · Vocabulary 모음집 · 슬라이드 p.46",
        "wiki": "스와핑",
        "tags": [
         "vocab"
@@ -826,6 +886,7 @@
        "alts": [
         "clock"
        ],
+       "explainImg": "duo/img/osv17-p46.jpg",
        "introCard": 0
       }
      ],
@@ -845,12 +906,13 @@
        "type": "sa",
        "q": "What is the method in which the OS repeatedly reads the device status register, waiting until the device is not busy? Hint: 1 word, starts with p.",
        "explain": "단순하지만 CPU 시간 낭비.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.10",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "polling",
+       "explainImg": "duo/img/osv18-p10.jpg",
        "introCard": 0
       },
       {
@@ -858,25 +920,13 @@
        "type": "sa",
        "q": "What is the signal a device raises to notify the CPU that it has finished, so the OS can run another process meanwhile? Hint: 1 word, starts with i.",
        "explain": "빠른 장치는 오히려 polling 이 낫다.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.11",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "interrupt",
-       "introCard": 0
-      },
-      {
-       "id": "uv18-03",
-       "type": "sa",
-       "q": "What is the situation in which the OS only processes interrupts and never lets user-level processes run? Hint: 1 word, starts with l.",
-       "explain": "interrupt 가 쏟아질 때. hybrid(polling+interrupt)로 대응.",
-       "src": "18강 · Vocabulary 모음집",
-       "wiki": "I/O 장치",
-       "tags": [
-        "vocab"
-       ],
-       "answer": "livelock",
+       "explainImg": "duo/img/osv18-p11.jpg",
        "introCard": 0
       },
       {
@@ -884,7 +934,7 @@
        "type": "sa",
        "q": "What does PIO stand for? The CPU itself moves data between memory and the device.",
        "explain": "CPU 가 데이터 옮기느라 바쁘다 → DMA. 약어 PIO 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.13",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
@@ -893,6 +943,7 @@
        "alts": [
         "programmed IO"
        ],
+       "explainImg": "duo/img/osv18-p13.jpg",
        "introCard": 0
       },
       {
@@ -900,12 +951,13 @@
        "type": "sa",
        "q": "What does DMA stand for? A special-purpose engine copies data between memory and the device without the CPU.",
        "explain": "끝나면 interrupt. 약어 DMA 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.14",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "direct memory access",
+       "explainImg": "duo/img/osv18-p14.jpg",
        "introCard": 0
       },
       {
@@ -913,7 +965,7 @@
        "type": "sa",
        "q": "What is the method that makes device registers available as if they were memory locations, accessed with ordinary load and store instructions? Hint: 2 words, starts with m i.",
        "explain": "반대는 in/out 같은 explicit I/O instruction.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.18",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
@@ -923,19 +975,7 @@
         "memory mapped IO",
         "memory-mapped IO"
        ],
-       "introCard": 0
-      },
-      {
-       "id": "uv18-07",
-       "type": "sa",
-       "q": "What is the piece of OS software that knows the details of how a specific device works and hides them behind an interface? Hint: 2 words, starts with d d.",
-       "explain": "커널 코드의 대부분을 차지한다.",
-       "src": "18강 · Vocabulary 모음집",
-       "wiki": "I/O 장치",
-       "tags": [
-        "vocab"
-       ],
-       "answer": "device driver",
+       "explainImg": "duo/img/osv18-p18.jpg",
        "introCard": 0
       },
       {
@@ -943,12 +983,13 @@
        "type": "sa",
        "q": "What is the set of tracks at the same position on different surfaces of the disk? Hint: 1 word, starts with c.",
        "explain": "FFS cylinder group 의 이름 출처.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.23",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "cylinder",
+       "explainImg": "duo/img/osv18-p23.jpg",
        "introCard": 0
       },
       {
@@ -956,12 +997,13 @@
        "type": "sa",
        "q": "What is the time for the disk arm to move the head to the correct track? Hint: 2 words, starts with s t.",
        "explain": "가장 비싼 부분. 디스크 스케줄링의 대상.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.28",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "seek time",
+       "explainImg": "duo/img/osv18-p28.jpg",
        "introCard": 0
       },
       {
@@ -969,12 +1011,13 @@
        "type": "sa",
        "q": "What is the time spent waiting for the first bit of the target sector to rotate under the read/write head? Hint: 2 words, starts with r l.",
        "explain": "평균 = 한 바퀴의 절반.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.27",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "rotational latency",
+       "explainImg": "duo/img/osv18-p27.jpg",
        "introCard": 0
       },
       {
@@ -982,12 +1025,13 @@
        "type": "sa",
        "q": "What does SSTF stand for? It services the request on the nearest track first.",
        "explain": "starvation 가능. 약어 SSTF 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.36",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "shortest seek time first",
+       "explainImg": "duo/img/osv18-p36.jpg",
        "introCard": 0
       },
       {
@@ -995,12 +1039,13 @@
        "type": "sa",
        "q": "Which disk scheduling algorithm moves the head back and forth across the disk servicing requests in order across the tracks, like an elevator? Hint: 1 word, starts with s.",
        "explain": "elevator algorithm.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.37",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "SCAN",
+       "explainImg": "duo/img/osv18-p37.jpg",
        "introCard": 0
       },
       {
@@ -1008,7 +1053,7 @@
        "type": "sa",
        "q": "Which variant of SCAN services requests in only one direction and then returns to the start, giving more uniform wait times? Hint: write the hyphenated name.",
        "explain": "Circular SCAN. 바깥·안쪽 track 공정성.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.39",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
@@ -1018,6 +1063,7 @@
         "circular SCAN",
         "CSCAN"
        ],
+       "explainImg": "duo/img/osv18-p39.jpg",
        "introCard": 0
       },
       {
@@ -1025,12 +1071,13 @@
        "type": "sa",
        "q": "What does RAID stand for?",
        "explain": "여러 디스크를 하나처럼, 성능·용량·신뢰성. 약어 RAID 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.42",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "Redundant Array of Inexpensive Disks",
+       "explainImg": "duo/img/osv18-p42.jpg",
        "introCard": 0
       },
       {
@@ -1038,12 +1085,13 @@
        "type": "sa",
        "q": "Which RAID level spreads blocks across the disks round-robin with no redundancy? Hint: 1 word, starts with s.",
        "explain": "RAID 0. 용량·성능 최고, 디스크 하나 죽으면 끝.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.44",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "striping",
+       "explainImg": "duo/img/osv18-p44.jpg",
        "introCard": 0
       },
       {
@@ -1051,12 +1099,13 @@
        "type": "sa",
        "q": "Which RAID level keeps two copies of every block on different disks? Hint: 1 word, starts with m.",
        "explain": "RAID 1. 용량 절반.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.46",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "mirroring",
+       "explainImg": "duo/img/osv18-p46.jpg",
        "introCard": 0
       },
       {
@@ -1064,12 +1113,13 @@
        "type": "sa",
        "q": "What is the redundant information (XOR of the data blocks in a stripe) that RAID 4 and RAID 5 store to recover from one disk failure? Hint: 1 word, starts with p.",
        "explain": "RAID 4 는 parity 디스크 하나, RAID 5 는 돌려 가며.",
-       "src": "18강 · Vocabulary 모음집",
+       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.50",
        "wiki": "I/O 장치",
        "tags": [
         "vocab"
        ],
        "answer": "parity",
+       "explainImg": "duo/img/osv18-p50.jpg",
        "introCard": 0
       }
      ],
@@ -1089,12 +1139,13 @@
        "type": "sa",
        "q": "What is the low-level name of a file, a number the OS uses to refer to it? Hint: 2 words, starts with i n.",
        "explain": "디렉터리 엔트리 = (이름, inode number).",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.7",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "inode number",
+       "explainImg": "duo/img/osv19-p7.jpg",
        "introCard": 0
       },
       {
@@ -1102,12 +1153,13 @@
        "type": "sa",
        "q": "Every process has one; it is the directory from which all relative pathnames are interpreted. Hint: 2 words, starts with w d.",
        "explain": "current working directory, cd 로 바꾼다.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.6",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "working directory",
+       "explainImg": "duo/img/osv19-p6.jpg",
        "introCard": 0
       },
       {
@@ -1115,12 +1167,13 @@
        "type": "sa",
        "q": "What is the per-process integer returned by open() that is used in subsequent read() and write() calls? Hint: 2 words, starts with f d.",
        "explain": "0·1·2 는 stdin·stdout·stderr.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.20",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "file descriptor",
+       "explainImg": "duo/img/osv19-p20.jpg",
        "introCard": 0
       },
       {
@@ -1128,12 +1181,13 @@
        "type": "sa",
        "q": "In an open file, what is the position where the next read or write will begin? Hint: 2 words, starts with c o.",
        "explain": "lseek() 로 바꾼다. read/write 하면 늘어난다.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.22",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "current offset",
+       "explainImg": "duo/img/osv19-p22.jpg",
        "introCard": 0
       },
       {
@@ -1141,12 +1195,13 @@
        "type": "sa",
        "q": "What is the name created by link(), an additional directory entry that refers to the same inode number as an existing file? Hint: 2 words, starts with h l.",
        "explain": "디렉터리·다른 FS 에는 못 만든다.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.36",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "hard link",
+       "explainImg": "duo/img/osv19-p36.jpg",
        "introCard": 0
       },
       {
@@ -1154,12 +1209,13 @@
        "type": "sa",
        "q": "What is the type of link that is a separate file containing the pathname of the target file? Hint: 2 words, starts with s l.",
        "explain": "soft link. 다른 FS·디렉터리 가능.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.38",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "symbolic link",
+       "explainImg": "duo/img/osv19-p38.jpg",
        "introCard": 0
       },
       {
@@ -1167,12 +1223,13 @@
        "type": "sa",
        "q": "After the original file is removed, a symbolic link points to nothing. What is this state called? Hint: 2 words, starts with d r.",
        "explain": "hard link 에는 없다.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.40",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "dangling reference",
+       "explainImg": "duo/img/osv19-p40.jpg",
        "introCard": 0
       },
       {
@@ -1180,12 +1237,13 @@
        "type": "sa",
        "q": "What is the value in the inode that counts how many directory entries refer to it? The file is freed when it reaches 0. Hint: 2 words, starts with r c.",
        "explain": "link count 라고도 한다. unlink() 가 하나 줄인다.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.35",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "reference count",
+       "explainImg": "duo/img/osv19-p35.jpg",
        "introCard": 0
       },
       {
@@ -1193,12 +1251,13 @@
        "type": "sa",
        "q": "Which system call forces all dirty data of a file to be written to persistent storage immediately? Hint: 1 word, starts with f.",
        "explain": "write() 는 버퍼에만 쓸 수 있다.",
-       "src": "19강 · Vocabulary 모음집",
+       "src": "19강 · Vocabulary 모음집 · 슬라이드 p.24",
        "wiki": "파일과 디렉터리",
        "tags": [
         "vocab"
        ],
        "answer": "fsync",
+       "explainImg": "duo/img/osv19-p24.jpg",
        "introCard": 0
       }
      ],
@@ -1218,12 +1277,13 @@
        "type": "sa",
        "q": "Which on-disk structure contains information about a particular file system, such as the number of inodes and the location of the inode table, and is read first when mounting? Hint: 1 word, starts with s.",
        "explain": "mount 할 때 가장 먼저 읽는다.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.8",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "superblock",
+       "explainImg": "duo/img/osv20-p8.jpg",
        "introCard": 0
       },
       {
@@ -1231,12 +1291,13 @@
        "type": "sa",
        "q": "Which structure records which inodes are free or allocated? Hint: 2 words, starts with i b.",
        "explain": "data bitmap 과 따로 둔다.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.6",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "inode bitmap",
+       "explainImg": "duo/img/osv20-p6.jpg",
        "introCard": 0
       },
       {
@@ -1244,12 +1305,13 @@
        "type": "sa",
        "q": "Which structure records which data blocks are free or allocated? Hint: 2 words, starts with d b.",
        "explain": "할당할 때 0 인 비트를 찾는다.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.7",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "data bitmap",
+       "explainImg": "duo/img/osv20-p7.jpg",
        "introCard": 0
       },
       {
@@ -1257,12 +1319,13 @@
        "type": "sa",
        "q": "What is the region of the disk that holds an array of on-disk inodes? Hint: 2 words, starts with i t.",
        "explain": "inode 주소 = 시작 + inumber × inode 크기.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.5",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "inode table",
+       "explainImg": "duo/img/osv20-p5.jpg",
        "introCard": 0
       },
       {
@@ -1270,12 +1333,13 @@
        "type": "sa",
        "q": "What is the generic name of the structure that holds a file's metadata such as size, permissions and the locations of its data blocks? Hint: 1 word, starts with i.",
        "explain": "index node 의 줄임.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.9",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "inode",
+       "explainImg": "duo/img/osv20-p9.jpg",
        "introCard": 0
       },
       {
@@ -1283,12 +1347,13 @@
        "type": "sa",
        "q": "Which inode pointer points to a block that contains more pointers, not data? Hint: 2 words, starts with i p.",
        "explain": "double indirect 는 두 단계.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.14",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "indirect pointer",
+       "explainImg": "duo/img/osv20-p14.jpg",
        "introCard": 0
       },
       {
@@ -1296,12 +1361,13 @@
        "type": "sa",
        "q": "What is the inode design that uses direct, indirect, double indirect and triple indirect pointers to support large files? Hint: 2 words, starts with m i.",
        "explain": "작은 파일은 direct 만으로 빠르게.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.16",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "multi-level index",
+       "explainImg": "duo/img/osv20-p16.jpg",
        "introCard": 0
       },
       {
@@ -1309,12 +1375,13 @@
        "type": "sa",
        "q": "What is the cache in modern systems in which virtual memory pages and file system pages share one dynamically partitioned pool of memory? Hint: 3 words, starts with u p c.",
        "explain": "static partitioning 의 반대.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.24",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "unified page cache",
+       "explainImg": "duo/img/osv20-p24.jpg",
        "introCard": 0
       },
       {
@@ -1322,12 +1389,13 @@
        "type": "sa",
        "q": "Delaying writes in memory so that several updates can be batched, scheduled, or even avoided is called what? Hint: 2 words, starts with w b.",
        "explain": "5–30초 모아 쓴다. crash 시 유실 위험.",
-       "src": "20강 · Vocabulary 모음집",
+       "src": "20강 · Vocabulary 모음집 · 슬라이드 p.25",
        "wiki": "파일 시스템 구현",
        "tags": [
         "vocab"
        ],
        "answer": "write buffering",
+       "explainImg": "duo/img/osv20-p25.jpg",
        "introCard": 0
       }
      ],
@@ -1347,12 +1415,13 @@
        "type": "sa",
        "q": "What does FFS stand for? It made the file system disk aware to fix the poor performance of the old Unix file system.",
        "explain": "UC Berkeley. API 는 그대로, 구현만 바꿈. 약어 FFS 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "21강 · Vocabulary 모음집",
+       "src": "21강 · Vocabulary 모음집 · 슬라이드 p.5",
        "wiki": "Fast File System",
        "tags": [
         "vocab"
        ],
        "answer": "Fast File System",
+       "explainImg": "duo/img/osv21-p5.jpg",
        "introCard": 0
       },
       {
@@ -1360,12 +1429,13 @@
        "type": "sa",
        "q": "FFS divides the disk into groups of N consecutive cylinders. What is one such group called? Hint: 2 words, starts with c g.",
        "explain": "현대 FS 는 block group 이라 부른다.",
-       "src": "21강 · Vocabulary 모음집",
+       "src": "21강 · Vocabulary 모음집 · 슬라이드 p.6",
        "wiki": "Fast File System",
        "tags": [
         "vocab"
        ],
        "answer": "cylinder group",
+       "explainImg": "duo/img/osv21-p6.jpg",
        "introCard": 0
       },
       {
@@ -1373,7 +1443,7 @@
        "type": "sa",
        "q": "Placing a very large file in one group would fill it, so FFS spreads the file's chunks across groups. What is this rule called? Hint: 2 words, starts with l e.",
        "explain": "chunk 마다 다른 group.",
-       "src": "21강 · Vocabulary 모음집",
+       "src": "21강 · Vocabulary 모음집 · 슬라이드 p.15",
        "wiki": "Fast File System",
        "tags": [
         "vocab"
@@ -1382,6 +1452,7 @@
        "alts": [
         "large file exception"
        ],
+       "explainImg": "duo/img/osv21-p15.jpg",
        "introCard": 0
       },
       {
@@ -1389,12 +1460,13 @@
        "type": "sa",
        "q": "Doing more work per operation to reduce the relative overhead (for example, choosing a large chunk size to hide seek cost) is called what? Hint: 1 word, starts with a.",
        "explain": "chunk 를 크게 하면 seek 비율이 줄어든다.",
-       "src": "21강 · Vocabulary 모음집",
+       "src": "21강 · Vocabulary 모음집 · 슬라이드 p.15",
        "wiki": "Fast File System",
        "tags": [
         "vocab"
        ],
        "answer": "amortization",
+       "explainImg": "duo/img/osv21-p15.jpg",
        "introCard": 0
       },
       {
@@ -1402,12 +1474,13 @@
        "type": "sa",
        "q": "What is a (start block, length) pair that represents a contiguous run of blocks instead of a pointer per block? Hint: 1 word, starts with e.",
        "explain": "ext4 가 쓴다. metadata 가 작다.",
-       "src": "21강 · Vocabulary 모음집",
+       "src": "21강 · Vocabulary 모음집 · 슬라이드 p.20",
        "wiki": "Fast File System",
        "tags": [
         "vocab"
        ],
        "answer": "extent",
+       "explainImg": "duo/img/osv21-p20.jpg",
        "introCard": 0
       },
       {
@@ -1415,12 +1488,13 @@
        "type": "sa",
        "q": "What is the ext4 technique that postpones block allocation from write() time to page flush time? Hint: 3 words, starts with d b a.",
        "explain": "모아서 연속으로 할당한다.",
-       "src": "21강 · Vocabulary 모음집",
+       "src": "21강 · Vocabulary 모음집 · 슬라이드 p.23",
        "wiki": "Fast File System",
        "tags": [
         "vocab"
        ],
        "answer": "delayed block allocation",
+       "explainImg": "duo/img/osv21-p23.jpg",
        "introCard": 0
       }
      ],
@@ -1440,12 +1514,13 @@
        "type": "sa",
        "q": "What is the problem of updating persistent data structures atomically despite a power loss or system crash between writes? Hint: 2 words, starts with c c.",
        "explain": "bitmap·inode·data 세 쓰기 중간에 crash.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.3",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "crash consistency",
+       "explainImg": "duo/img/osv22-p3.jpg",
        "introCard": 0
       },
       {
@@ -1453,12 +1528,13 @@
        "type": "sa",
        "q": "If only the data bitmap is updated before a crash, a block is marked allocated but no inode points to it. What is this called? Hint: 2 words, starts with s l.",
        "explain": "그 블록은 다시 쓰이지 않는다.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.9",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "space leak",
+       "explainImg": "duo/img/osv22-p9.jpg",
        "introCard": 0
       },
       {
@@ -1466,12 +1542,13 @@
        "type": "sa",
        "q": "What does fsck stand for? It scans the whole disk after a crash to find and fix inconsistencies.",
        "explain": "너무 느리다(디스크 크기에 비례). 약어 fsck 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.14",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "file system checker",
+       "explainImg": "duo/img/osv22-p14.jpg",
        "introCard": 0
       },
       {
@@ -1479,7 +1556,7 @@
        "type": "sa",
        "q": "What does WAL stand for? It is another name for journaling: write a note describing the update before overwriting the structures in place.",
        "explain": "journaling 의 다른 이름. 약어 WAL 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.20",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
@@ -1488,6 +1565,7 @@
        "alts": [
         "write ahead logging"
        ],
+       "explainImg": "duo/img/osv22-p20.jpg",
        "introCard": 0
       },
       {
@@ -1495,12 +1573,13 @@
        "type": "sa",
        "q": "Which journal block marks the end of a transaction and, once written, makes the transaction valid? (It is written as TxE.) Hint: 2 words, starts with t e.",
        "explain": "TxB = transaction begin.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.23",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "transaction end",
+       "explainImg": "duo/img/osv22-p23.jpg",
        "introCard": 0
       },
       {
@@ -1508,12 +1587,13 @@
        "type": "sa",
        "q": "What is the step that writes the transaction-commit block (TxE) to the journal? Hint: 2 words, starts with j c.",
        "explain": "journal write → journal commit → checkpoint.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.29",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "journal commit",
+       "explainImg": "duo/img/osv22-p29.jpg",
        "introCard": 0
       },
       {
@@ -1521,12 +1601,13 @@
        "type": "sa",
        "q": "What is the step that writes the logged updates to their final locations in the file system? Hint: 1 word, starts with c.",
        "explain": "끝나면 저널 공간을 free.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.24",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "checkpoint",
+       "explainImg": "duo/img/osv22-p24.jpg",
        "introCard": 0
       },
       {
@@ -1534,12 +1615,13 @@
        "type": "sa",
        "q": "The journal is reused by freeing the space of checkpointed transactions. What is the journal structure called? Hint: 2 words, starts with c l.",
        "explain": "journal superblock 이 시작·끝을 기록.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.32",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "circular log",
+       "explainImg": "duo/img/osv22-p32.jpg",
        "introCard": 0
       },
       {
@@ -1547,12 +1629,13 @@
        "type": "sa",
        "q": "Which ext3/4 journaling mode, the default, journals only metadata and writes data blocks to their final location before the metadata is logged? Hint: 1 word, starts with o.",
        "explain": "Ordered(기본) · Writeback · Journal 세 모드.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.35",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "ordered",
+       "explainImg": "duo/img/osv22-p35.jpg",
        "introCard": 0
       },
       {
@@ -1560,25 +1643,13 @@
        "type": "sa",
        "q": "Which ext3/4 journaling mode journals only metadata and does not care when data blocks reach the disk relative to the metadata commit? Hint: 1 word, starts with w.",
        "explain": "가장 빠르지만 inode 가 garbage 를 가리킬 수 있다.",
-       "src": "22강 · Vocabulary 모음집",
+       "src": "22강 · Vocabulary 모음집 · 슬라이드 p.35",
        "wiki": "FSCK와 Journaling",
        "tags": [
         "vocab"
        ],
        "answer": "writeback",
-       "introCard": 0
-      },
-      {
-       "id": "uv22-11",
-       "type": "sa",
-       "q": "After a crash, the system replays committed transactions in the journal in order. What is this recovery called? Hint: 2 words, starts with r l.",
-       "explain": "commit 안 된 것은 버린다.",
-       "src": "22강 · Vocabulary 모음집",
-       "wiki": "FSCK와 Journaling",
-       "tags": [
-        "vocab"
-       ],
-       "answer": "redo logging",
+       "explainImg": "duo/img/osv22-p35.jpg",
        "introCard": 0
       }
      ],
@@ -1598,7 +1669,7 @@
        "type": "sa",
        "q": "What does LFS stand for? It buffers all updates in memory and writes them to disk sequentially in one large write.",
        "explain": "Rosenblum & Ousterhout. 약어 LFS 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "23강 · Vocabulary 모음집",
+       "src": "23강 · Vocabulary 모음집 · 슬라이드 p.2",
        "wiki": "Log-structured File System",
        "tags": [
         "vocab"
@@ -1607,6 +1678,7 @@
        "alts": [
         "log structured file system"
        ],
+       "explainImg": "duo/img/osv23-p2.jpg",
        "introCard": 0
       },
       {
@@ -1614,12 +1686,13 @@
        "type": "sa",
        "q": "What is the large unit of writes that LFS buffers in memory and writes sequentially to the disk? Hint: 1 word, starts with s.",
        "explain": "크기를 크게 잡아 positioning 비용을 amortize.",
-       "src": "23강 · Vocabulary 모음집",
+       "src": "23강 · Vocabulary 모음집 · 슬라이드 p.6",
        "wiki": "Log-structured File System",
        "tags": [
         "vocab"
        ],
        "answer": "segment",
+       "explainImg": "duo/img/osv23-p6.jpg",
        "introCard": 0
       },
       {
@@ -1627,12 +1700,13 @@
        "type": "sa",
        "q": "Which LFS structure maps an inode number to the disk address of the most recent version of the inode? Hint: 2 words, starts with i m.",
        "explain": "imap. 조각도 log 에 같이 쓴다.",
-       "src": "23강 · Vocabulary 모음집",
+       "src": "23강 · Vocabulary 모음집 · 슬라이드 p.11",
        "wiki": "Log-structured File System",
        "tags": [
         "vocab"
        ],
        "answer": "inode map",
+       "explainImg": "duo/img/osv23-p11.jpg",
        "introCard": 0
       },
       {
@@ -1640,12 +1714,13 @@
        "type": "sa",
        "q": "Which fixed location on the disk holds pointers to the latest pieces of the inode map and is updated periodically? Hint: 2 words, starts with c r.",
        "explain": "CR. 두 개를 번갈아 쓰기.",
-       "src": "23강 · Vocabulary 모음집",
+       "src": "23강 · Vocabulary 모음집 · 슬라이드 p.12",
        "wiki": "Log-structured File System",
        "tags": [
         "vocab"
        ],
        "answer": "checkpoint region",
+       "explainImg": "duo/img/osv23-p12.jpg",
        "introCard": 0
       },
       {
@@ -1653,12 +1728,13 @@
        "type": "sa",
        "q": "Which block at the head of each segment records, for each data block, its inode number and offset in the file? Hint: 3 words, starts with s s b.",
        "explain": "block 이 live 인지 판단할 때 쓴다.",
-       "src": "23강 · Vocabulary 모음집",
+       "src": "23강 · Vocabulary 모음집 · 슬라이드 p.18",
        "wiki": "Log-structured File System",
        "tags": [
         "vocab"
        ],
        "answer": "segment summary block",
+       "explainImg": "duo/img/osv23-p18.jpg",
        "introCard": 0
       },
       {
@@ -1666,12 +1742,13 @@
        "type": "sa",
        "q": "What is the process of periodically reading old segments, keeping only live blocks and writing them into new segments? Hint: 2 words, starts with g c.",
        "explain": "cleaning. 죽은 블록 공간을 되찾는다.",
-       "src": "23강 · Vocabulary 모음집",
+       "src": "23강 · Vocabulary 모음집 · 슬라이드 p.15",
        "wiki": "Log-structured File System",
        "tags": [
         "vocab"
        ],
        "answer": "garbage collection",
+       "explainImg": "duo/img/osv23-p15.jpg",
        "introCard": 0
       },
       {
@@ -1679,12 +1756,13 @@
        "type": "sa",
        "q": "After a crash, LFS starts from the last checkpoint and follows segments written afterwards to recover updates. What is this technique called? Hint: 2 words, starts with r f.",
        "explain": "DB 의 roll forward 와 같은 이름.",
-       "src": "23강 · Vocabulary 모음집",
+       "src": "23강 · Vocabulary 모음집 · 슬라이드 p.23",
        "wiki": "Log-structured File System",
        "tags": [
         "vocab"
        ],
        "answer": "roll forward",
+       "explainImg": "duo/img/osv23-p23.jpg",
        "introCard": 0
       }
      ],
