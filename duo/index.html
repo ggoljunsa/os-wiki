@@ -1675,6 +1675,8 @@ body.bed #intro .ibody { font-size: 19px; }
       var rq = reviewQuota();
       if (rq.due > 0 && rq.left > 0) return { kind: 'due', label: '🔁 오늘 복습 ' + rq.done + '/' + REVIEW_CAP + ' · 잊을 것 같은 순 (기한 ' + rq.due + '개)' };
       var pick = null, w0 = weights();
+      // 2026-12-04: 지금 보고 있는 과목에 안 푼 문항이 남았으면 그 과목을 이어서 (과목 건너뛰기 금지)
+      if (CUR && w0[CUR.id] > 0) { var frc = seenFrac(CUR); if (frc.seen < frc.total) pick = { cid: CUR.id, f: -1 }; }
       ORDER.forEach(function (cid) { if (w0[cid] <= 0) return; var fr = seenFrac(DATA[cid]); if (fr.seen >= fr.total) return; if (!pick || fr.f < pick.f) pick = { cid: cid, f: fr.f }; });
       if (pick) { var cdp = DATA[pick.cid], Lp = recommendedLesson(cdp); return { cd: cdp, kind: 'lesson', L: Lp, label: cdp.name + ' · ' + Lp.l.title + ' (1바퀴)' }; }
     }
@@ -1770,6 +1772,13 @@ body.bed #intro .ibody { font-size: 19px; }
   }
   function unseenOf(L) { return L.items.filter(function (it) { var s = L.cd.st[it.id]; return !s || !s.n; }); }
   function seenFrac(cd) { var n = cd.items.filter(function (it) { var s = cd.st[it.id]; return s && s.n; }).length; return { seen: n, total: cd.items.length, f: n / Math.max(1, cd.items.length) }; }
+  // 같은 과목에서 방금 끝낸 레슨 다음 순서의 레슨 (1바퀴 모드면 안 푼 문항이 남은 것만), 뒤에 없으면 추천 레슨
+  function nextSameCourse(cid, lessonId) {
+    var cd = DATA[cid] || CUR; if (!cd || !cd.lessons) return null;
+    var i = -1; cd.lessons.forEach(function (L, k) { if (L.l.id === lessonId) i = k; });
+    for (var k = i + 1; k < cd.lessons.length; k++) { var L = cd.lessons[k]; if (!G.sweep || unseenOf(L).length > 0) return L; }
+    var R = recommendedLesson(cd); return R && R.l.id !== lessonId ? R : null;
+  }
   function recommendedLesson(cd) {
     if (G.sweep) { var fresh = cd.lessons.filter(function (L) { return unseenOf(L).length > 0; })[0]; if (fresh) return fresh; }
     var first0 = cd.lessons.filter(function (L) { return !lessonStats(L).crown; })[0];
@@ -1833,6 +1842,7 @@ body.bed #intro .ibody { font-size: 19px; }
   /* ---------- sessions ---------- */
   function startLesson(L, firstItem, noIntro) {
     if (!noIntro && hasIntro(L) && !L.cd.intro.seen[L.l.id]) return openIntro(L, 0, function () { startLesson(L, firstItem, true); });
+    if (L.cd && L.cd.id) setCur(L.cd.id);  // 2026-12-04: 다음 「이어서 공부」가 같은 과목을 잇도록
     var un = G.sweep ? unseenOf(L) : [];
     // 레슨을 중간에 나갔다 다시 들어오면, 직전에 틀리고 아직 못 맞힌 문항(12시간 안)을 먼저 다시 낸다 (2026-11-30)
     var now0 = Date.now(), carry = un.length ? L.items.filter(function (it) {
@@ -2186,7 +2196,7 @@ body.bed #intro .ibody { font-size: 19px; }
     if (G.heartsOn && S.mode !== 'lesson' && G.hearts < MAX_HEARTS) { G.hearts = MAX_HEARTS; G.heartsT = now; refill = true; }
     endSessionTrack();
     saveG();
-    var res = { xp: xp, base: base, done: done, combo: combo, perfect: perfect, acc: a, ms: now - S.t0, maxCombo: S.maxCombo, crownUp: crownUp, refill: refill, lesson: S.mode === 'lesson', title: S.title, leaves: S.leaves, goalHit: day.xp >= G.goal && day.xp - xp < G.goal };
+    var res = { cid: S.cid, lessonId: S.mode === 'lesson' ? S.lessonId : null, xp: xp, base: base, done: done, combo: combo, perfect: perfect, acc: a, ms: now - S.t0, maxCombo: S.maxCombo, crownUp: crownUp, refill: refill, lesson: S.mode === 'lesson', title: S.title, leaves: S.leaves, goalHit: day.xp >= G.goal && day.xp - xp < G.goal };
     S = null;
     renderResult(res);
     if (SYNC.auto && SYNC.token) syncNow(true);
@@ -2205,7 +2215,12 @@ body.bed #intro .ibody { font-size: 19px; }
         tile('⚡ XP', '+' + r.xp), tile('🎯 정답률', Math.round(100 * r.acc) + '%'), tile('⏱ 시간', fmtDur(r.ms)), tile('🔥 최대 콤보', r.maxCombo)),
       h('div', { class: 'xpbreak muted small' }, '정답 ' + r.base + ' + 완료 ' + r.done + (r.combo ? ' + 콤보 보너스 ' + r.combo : '') + (r.perfect ? ' + 만점 ' + r.perfect : '') + ' XP'),
       h('button', { class: 'btn primary', onclick: home }, '계속'),
-      HUB && !BED ? h('button', { class: 'btn', onclick: continueStudy }, '▶ 다음 세션 바로') : null,
+      (function () {
+        // 2026-12-04 사용자 요청: 레슨이 끝나면 다른 과목으로 튀지 말고 같은 과목 다음 레슨으로
+        var nx = !BED && r.lessonId ? nextSameCourse(r.cid, r.lessonId) : null;
+        if (nx) return h('button', { class: 'btn', onclick: function () { setCur(r.cid); startLesson(nx); } }, h('span', null, '▶ 다음 레슨'), h('small', null, ' ' + nx.l.title));
+        return HUB && !BED ? h('button', { class: 'btn', onclick: continueStudy }, '▶ 다음 세션 바로') : null;
+      })(),
       h('button', { class: 'btn ghost', onclick: function () { if (BED) home(); else go('mistakes'); } }, BED ? '메뉴로' : '오답 노트 보기'));
     setView(root);
   }
