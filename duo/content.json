@@ -1067,24 +1067,10 @@
        "introCard": 0
       },
       {
-       "id": "uv18-14",
-       "type": "sa",
-       "q": "What does RAID stand for?",
-       "explain": "여러 디스크를 하나처럼, 성능·용량·신뢰성. 약어 RAID 만 쓰면 시험에서는 0점 — full term 으로.",
-       "src": "18강 · Vocabulary 모음집 · 슬라이드 p.42",
-       "wiki": "I/O 장치",
-       "tags": [
-        "vocab"
-       ],
-       "answer": "Redundant Array of Inexpensive Disks",
-       "explainImg": "duo/img/osv18-p42.jpg",
-       "introCard": 0
-      },
-      {
        "id": "uv18-15",
        "type": "sa",
-       "q": "Which RAID level spreads blocks across the disks round-robin with no redundancy? Hint: 1 word, starts with s.",
-       "explain": "RAID 0. 용량·성능 최고, 디스크 하나 죽으면 끝.",
+       "q": "What is the technique of spreading consecutive logical blocks across the disks of an array in a round-robin fashion so that they can be accessed in parallel? Hint: 1 word, starts with s.",
+       "explain": "RAID 0 이 이 기법만 쓴다. 용량·성능 최고, 디스크 하나 죽으면 끝.",
        "src": "18강 · Vocabulary 모음집 · 슬라이드 p.44",
        "wiki": "I/O 장치",
        "tags": [
@@ -1097,8 +1083,8 @@
       {
        "id": "uv18-16",
        "type": "sa",
-       "q": "Which RAID level keeps two copies of every block on different disks? Hint: 1 word, starts with m.",
-       "explain": "RAID 1. 용량 절반.",
+       "q": "What is the technique of writing an identical copy of each block to a second disk so that the data survives the failure of one disk? Hint: 1 word, starts with m.",
+       "explain": "RAID 1 이 이 기법. 용량 절반, 디스크 하나 고장을 견딘다.",
        "src": "18강 · Vocabulary 모음집 · 슬라이드 p.46",
        "wiki": "I/O 장치",
        "tags": [
@@ -1773,7 +1759,8 @@
       }
      ]
     }
-   ]
+   ],
+   "focus": true
   },
   {
    "id": "u13",
