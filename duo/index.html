@@ -383,6 +383,11 @@ textarea.essay { width: 100%; min-height: 150px; margin-top: 10px; font-family: 
 table.mdtab { border-collapse: collapse; margin: 8px 0; font-size: 14px; font-weight: 400; display: block; overflow-x: auto; max-width: 100%; }
 table.mdtab th, table.mdtab td { border: 1px solid var(--line); padding: 3px 7px; text-align: center; white-space: nowrap; }
 table.mdtab th { background: var(--card); font-weight: 700; }
+.mdp { margin: 0 0 8px; }
+.q .mdp { font-weight: 500; }
+.q .mdq { font-weight: 700; margin-top: 12px; padding-left: 10px; border-left: 4px solid var(--acc); }
+.mdli { margin: 0 0 4px 8px; }
+.mdfmt { display: block; font-size: 14px; font-weight: 400; color: var(--muted, #777); margin-top: 4px; }
 
 </style>
 </head>
@@ -1325,7 +1330,7 @@ table.mdtab th { background: var(--card); font-weight: 700; }
   function mdInline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
   function md(s) {
     s = s == null ? '' : String(s);
-    if (!/(^|\n)\|/.test(s)) return enumList(mdInline(s));
+    if (s.indexOf('\n') < 0) return enumList(mdInline(s));
     // 표가 있는 글 (2026-12-05, 컴네 PS 원문): '|' 로 시작하는 줄 묶음 = 표, 첫 줄 = 머리, '|---' 줄은 건너뜀, 나머지 줄은 <br>
     var out = [], rows = [];
     function flush() {
@@ -1339,10 +1344,18 @@ table.mdtab th { background: var(--card); font-weight: 700; }
     }
     s.split('\n').forEach(function (line) {
       if (/^\s*\|/.test(line)) { if (!/^\s*\|[\s\-:|]+$/.test(line)) rows.push(line.trim()); }
-      else { flush(); out.push(mdInline(line) + '<br>'); }
+      else {
+        flush();
+        if (!line.trim()) return;
+        // 줄 = 문단 (2026-12-05 "문단 잘 나누어"): (a)(i) 로 시작하면 질문 줄로 강조, 끝의 한글 괄호(입력 형식 안내)는 따로 작게
+        var fmt = '', m = /\s*(\([^()]*[가-힣][^()]*\))\s*$/.exec(line);
+        if (m && m.index > 0 && (line.slice(0, m.index).match(/[A-Za-z]/g) || []).length > (line.slice(0, m.index).match(/[가-힣]/g) || []).length) { fmt = '<span class="mdfmt">' + mdInline(m[1]) + '</span>'; line = line.slice(0, m.index); }
+        var cls = /^\s*(\([a-e]\)|[①②③④⑤])/.test(line) ? (/^\s*\([a-e]\)/.test(line) ? 'mdp mdq' : 'mdp mdli') : 'mdp';
+        out.push('<div class="' + cls + '">' + enumList(mdInline(line)) + fmt + '</div>');
+      }
     });
     flush();
-    return out.join('').replace(/(<br>)+$/, '');
+    return out.join('');
   }
   /** "… (1) A (2) B (3) C" 처럼 번호 보기가 3개 이상 차례로 나오면 한 줄에 하나씩 내어쓰기로 보여 준다 (Circle all 등) */
   function enumList(html) {
